@@ -1,0 +1,7 @@
+Data/
+work/
+*.log
+*.gcode
+*.onnx
+*.avi
+*.exe

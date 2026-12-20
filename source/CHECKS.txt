@@ -1,0 +1,47 @@
+CameraChoice
+Camera selection and preview retry policy passed (10 checks).
+result=0
+Transport
+PASS offset read, bounded update, readback and save
+PASS offset writes rejected during storage-card printing
+PASS constructor and handshake send only identity and telemetry
+PASS one outstanding command, pause/resume, final motion wait
+PASS resend checksum frame and trailing stale ok drain
+PASS cancel stops file feed and waits before heater off
+PASS old resend request faults instead of replaying acknowledged motion
+PASS explicit M112 bypasses blocked normal queue
+PASS temperature parsing and target limits
+PASS file validation rejects temperature and firmware/storage commands
+PASS advanced stale ack is ignored
+PASS unknown firmware never becomes ready
+PASS active job blocks disconnect and unrelated controls
+PASS printer reset ends active stream without replay
+PASS failed emergency write is reported as not delivered
+PASS cancel during preflight sends no heater or motion commands
+PASS routine telemetry does not block idle controls or start
+PASS active SD print is read-only and may disconnect
+PASS paused or selected open SD file stays read-only
+PASS unrecognized SD status never enables live control
+PASS homing preflight detects an SD job started since last poll
+PASS USB-start preflight leaves an existing SD job untouched
+PASS five-second idle SD polling detects physical-screen print
+ALL 23 TRANSPORT TESTS PASSED. Fake channels only; no printer accessed.
+result=0
+TransportLifecycle
+PASS idle handshake creates no fake print
+PASS USB starts at preflight and completes only after M400
+PASS snapshot and event consumers cannot mutate transport state
+PASS USB pause/resume preserves session and never ends a job
+PASS USB cancellation ends only after cancellation acknowledgements
+PASS canceling USB preflight is confirmed cancellation without heater changes
+PASS emergency stop never claims a physical end
+PASS cable loss and firmware reset interrupt without completion
+PASS SD byte progress and pause retain stable session with unknown start
+PASS SD closed file gives confirmed end but not success; explicit Done upgrades once
+PASS SD filename switch and byte rewind create separate stable sessions
+PASS incomplete or unrecognized SD poll is not physical-end evidence
+PASS late status pair cannot resurrect explicitly completed SD session
+PASS disconnecting SD monitoring interrupts observation without ending printer job
+PASS Done printing file never substitutes for USB M400 acknowledgement
+ALL 15 LIFECYCLE TESTS PASSED. Fake channels and clock only; no printer accessed.
+result=0

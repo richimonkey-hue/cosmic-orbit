@@ -1,0 +1,12 @@
+Printer, process, and filament presets are flattened copies of the stock Creality Print
+7.3.0.6157 presets installed on this PC under resources/profiles/Creality.
+
+Official source repository: https://github.com/CrealityOfficial/CrealityPrint
+Source preset directory: https://github.com/CrealityOfficial/CrealityPrint/tree/master/resources/profiles/Creality
+The upstream license is included as Creality-license.txt.
+
+Preset inheritance was resolved before bundling. PrintDesk changes selected layer
+height, infill, support, temperature, and conservative XY acceleration limits per job.
+Slicing uses the installed CrealityPrint.exe in CLI mode; the engine is not bundled.
+Generated files have been checked in software, but physical printer compatibility
+and print quality still require an attended test on the user's actual printer.
