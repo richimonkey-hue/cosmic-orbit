@@ -1,11 +1,10 @@
-## Cosmic Orbit Community Edition 1.0.1 Beta 2
-Download **CosmicOrbit-Setup-Beta2.exe** under Assets. Windows x64 and .NET Framework 4.8 are required. No account or payment is needed.
+## Cosmic Orbit Community Edition 1.0.2 Beta 2.1
 
-- Start with local webcam preview, timelapses, STL and 3MF previews, or USB monitoring for the Ender-3 V3 SE.
-- Animation is off by default. Economy mode lowers preview processing and background gallery work is reduced.
-- Slicing requires Creality Print 7.3. The optional Jet model downloads separately.
+Download **CosmicOrbit-Setup-Beta2.1.exe** under Assets. Windows x64 and .NET Framework 4.8 required.
 
-**Known issue** — Direct launch from the extracted portable ZIP failed on a Lenovo. Setup launched on that machine after extraction. Clean-install testing remains open. The installer is unsigned. Please report your Windows version and whether you tried a fresh install. Supervise all live printing.
+The new **Support on Ko-fi** button at the bottom of the sidebar opens [CosmicMonkeyDesigns on Ko-fi](https://ko-fi.com/cosmicmonkey) in your browser only when clicked. All features remain free. No payment prompts or accounts are required.
 
-SHA-256 for the Windows installer  
-`169b769bdfc5ef83cdd39ee081a2cf922721d983b7823b95ef4af21f717fb721`
+This unsigned beta installs alongside Beta 2 with separate settings. Close Orbit after any print or recording finishes before installing. Windows installation and hardware testing for this version are pending. Supervise live prints.
+
+Installer SHA-256  
+`788f0b9948133c375b33870e1955c15b8a2f948efd6fb0938ecc0a13a5b82cab`

@@ -147,7 +147,17 @@ namespace PrintDesk
             g.Children.Add(new ScrollViewer{Content=p,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,PanningMode=PanningMode.VerticalOnly});
 
             p.Children.Add(CreateEmberControls());
-            var device=Stack(Text("YOUR PRINTER",10,Amber),Gap(8),Text("Ender-3 V3 SE",16),Gap(6),Text("220 × 220 × 250 mm\n0.4 mm nozzle · stock firmware",12,Muted),Gap(16),Text("WINDOWS DESKTOP\nPrototype "+typeof(AppWindow).Assembly.GetName().Version.ToString(3),10,Muted));Grid.SetRow(device,1);g.Children.Add(device);
+            var device=Stack(Text("YOUR PRINTER",10,Amber),Gap(8),Text("Ender-3 V3 SE",16),Gap(6),Text("220 × 220 × 250 mm\n0.4 mm nozzle · stock firmware",12,Muted),Gap(16),Text("WINDOWS DESKTOP\nPrototype "+typeof(AppWindow).Assembly.GetName().Version.ToString(3),10,Muted));
+            var support=Button("Support on Ko-fi",delegate{
+                const string url="https://ko-fi.com/cosmicmonkey";
+                try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url){UseShellExecute=true});}
+                catch(Exception){MessageBox.Show(this,"Open this link in your browser to support Cosmic Orbit.\n\n"+url,"Support on Ko-fi",MessageBoxButton.OK,MessageBoxImage.Information);}
+            });
+            support.ToolTip="Optional tip for CosmicMonkeyDesigns. Opens ko-fi.com/cosmicmonkey in your browser.";
+            support.FontSize=13;support.MinHeight=34;support.Padding=new Thickness(6,5,6,5);
+            support.Margin=new Thickness(0,12,0,0);support.Foreground=ColorBrush("#B6D8FF");support.BorderBrush=ColorBrush("#72A4F2");
+            device.Children.Add(support);
+            Grid.SetRow(device,1);g.Children.Add(device);
             return new Border{Background=ColorBrush("#101832"),BorderBrush=Line,BorderThickness=new Thickness(0,0,1,0),Child=g};
         }
         private void ShowPage(int page){

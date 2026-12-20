@@ -21,14 +21,14 @@ namespace PrintDesk
         }
         private static void Report(Exception error){
             Note(error.ToString());
-            try{System.Windows.Forms.MessageBox.Show(error.GetBaseException().Message+"\r\n\r\nStartup log: "+diagnostic+"\r\nTry Safe Start.cmd in the extracted folder.","Cosmic Orbit • Beta 2");}catch{}
+            try{System.Windows.Forms.MessageBox.Show(error.GetBaseException().Message+"\r\n\r\nStartup log: "+diagnostic+"\r\nTry Safe Start.cmd in the extracted folder.","Cosmic Orbit • Beta 2.1");}catch{}
         }
         private static void Configure(string[] args){
             SafeMode=args.Contains("--safe");
-            string local=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CosmicMonkeyDesigns","OrbitBeta2");
+            string local=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CosmicMonkeyDesigns","OrbitBeta21");
             try{Directory.CreateDirectory(local);diagnostic=Path.Combine(local,"Startup.txt");File.WriteAllText(diagnostic,"");}
             catch{diagnostic=Path.Combine(Path.GetTempPath(),"OrbitStartup.txt");}
-            Note("Orbit Beta 2  "+Environment.OSVersion+"  CLR "+Environment.Version+"  Safe="+SafeMode);
+            Note("Orbit Beta 2.1  "+Environment.OSVersion+"  CLR "+Environment.Version+"  Safe="+SafeMode);
             AppDomain.CurrentDomain.UnhandledException+=delegate(object s,UnhandledExceptionEventArgs e){Note(Convert.ToString(e.ExceptionObject));};
             dataPath=SafeMode?Path.Combine(local,"Recovery",DateTime.UtcNow.Ticks.ToString()):Path.Combine(AppFolder,"Data");
             try{

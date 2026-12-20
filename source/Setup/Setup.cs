@@ -6,10 +6,10 @@ using System.Windows.Forms;
 using System.Diagnostics;
 using System.Security.Cryptography;
 class Setup {
- const string Title="Cosmic Orbit   /   Community Beta 2";
- static string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CosmicMonkeyDesigns","Cosmic Orbit Beta 2");
+ const string Title="Cosmic Orbit   /   Community Beta 2.1";
+ static string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CosmicMonkeyDesigns","Cosmic Orbit Beta 2.1");
  static string exe=Path.Combine(home,"CosmicOrbit.exe");
- static string shortcut=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Cosmic Orbit Beta 2.lnk");
+ static string shortcut=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Cosmic Orbit Beta 2.1.lnk");
  static void Alert(string s){MessageBox.Show(s,Title);}
  static bool Ask(string s){return MessageBox.Show(s,Title,MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;}
  static bool Same(Stream x,Stream y){using(var h=SHA256.Create())return Convert.ToBase64String(h.ComputeHash(x))==Convert.ToBase64String(h.ComputeHash(y));}
@@ -40,7 +40,7 @@ class Setup {
      f.BackColor=System.Drawing.Color.FromArgb(16,24,50); f.ForeColor=System.Drawing.Color.White;
      f.Font=new System.Drawing.Font("Segoe UI",10); f.Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
      f.Controls.Add(new Label{Left=24,Top=22,Width=470,Height=46,Text=remove?"Remove Cosmic Orbit?":"Cosmic Orbit",Font=new System.Drawing.Font("Segoe UI",21,System.Drawing.FontStyle.Bold)});
-     f.Controls.Add(new Label{Left=27,Top=75,Width=478,Height=52,Text=remove?"Remove the app and shortcut. Your recordings, settings and changed files will stay in the installation folder.":"Community Edition 1.0.1 Beta 2   /   CosmicMonkeyDesigns\nInstalls for this Windows account only."});
+     f.Controls.Add(new Label{Left=27,Top=75,Width=478,Height=52,Text=remove?"Remove the app and shortcut. Your recordings, settings and changed files will stay in the installation folder.":"Community Edition 1.0.2 Beta 2.1   /   CosmicMonkeyDesigns\nInstalls for this Windows account only."});
      f.Controls.Add(new Label{Left=27,Top=128,Width=474,Height=54,ForeColor=System.Drawing.Color.LightSkyBlue,Text=home,AutoEllipsis=true});
      var link=new CheckBox{Left=28,Top=181,Width=465,Height=28,Text="Create a desktop shortcut",Checked=true,Visible=!remove};
      var run=new CheckBox{Left=28,Top=212,Width=465,Height=28,Text="Open Cosmic Orbit after setup",Checked=true,Visible=!remove};

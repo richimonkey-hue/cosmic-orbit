@@ -6,7 +6,7 @@ namespace PrintDesk {
   private TextBlock cameraHint;
   private Grid WelcomePage(){
    var page=new Grid();
-   var stack=Stack(Text("COSMICMONKEYDESIGNS    /    COMMUNITY BETA 2   /   LIGHTWEIGHT",12,Amber),Gap(10),
+   var stack=Stack(Text("COSMICMONKEYDESIGNS    /    COMMUNITY BETA 2.1   /   LIGHTWEIGHT",12,Amber),Gap(10),
     Text("What would you like to do?",30,Ink),Gap(8),
     Text("You can try a webcam or open a model before connecting your printer.",15,Muted),Gap(20));
    Action<string,TextBlock,Action> add=delegate(string label,TextBlock hint,Action action){
