@@ -1,0 +1,28 @@
+name: Publish Cosmic Orbit Beta 3
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-beta3.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'richimonkey-hue/cosmic-orbit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify Beta 3 downloads
+        run: |
+          cp downloads/CosmicOrbit-Setup-Beta3.exe Chrome/CosmicOrbit-Chromebook.html .
+          sha256sum --check SHA256SUMS.txt
+      - name: Publish verified files as a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.3-beta.3 --target "$GITHUB_SHA" \
+            --title "Cosmic Orbit 1.0.3 Beta 3 — Free Community Edition" \
+            --prerelease --notes-file RELEASE.md \
+            CosmicOrbit-Setup-Beta3.exe CosmicOrbit-Chromebook.html SHA256SUMS.txt

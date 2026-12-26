@@ -8,7 +8,7 @@ $compilerPath = Join-Path $frameworkRoot 'csc.exe'
 $outputPath = Join-Path $appRoot 'CosmicOrbit.pending.exe'
 $arguments = @('/nologo','/target:winexe','/platform:x64','/optimize+','/codepage:65001',('/out:' + $outputPath),
     ('/win32icon:' + (Join-Path $appRoot 'CosmicOrbit.ico')),('/win32manifest:' + (Join-Path $sourceRoot 'app.manifest')),
-    '/r:System.dll','/r:System.Core.dll','/r:System.Windows.Forms.dll','/r:System.Xml.dll','/r:System.Xml.Linq.dll','/r:System.IO.Compression.dll','/r:System.Xaml.dll','/r:System.Web.Extensions.dll',
+    '/r:System.dll','/r:System.Core.dll','/r:System.Windows.Forms.dll','/r:System.Xml.dll','/r:System.Xml.Linq.dll','/r:System.IO.Compression.dll','/r:System.Management.dll','/r:System.Xaml.dll','/r:System.Web.Extensions.dll',
     ('/r:' + (Join-Path $frameworkRoot 'WPF/WindowsBase.dll')),
     ('/r:' + (Join-Path $frameworkRoot 'WPF/PresentationCore.dll')),
     ('/r:' + (Join-Path $frameworkRoot 'WPF/PresentationFramework.dll')))
@@ -56,3 +56,9 @@ finally { Pop-Location }
 
 
 Move-Item -LiteralPath $outputPath -Destination (Join-Path $appRoot 'CosmicOrbit.exe') -Force
+
+$usbCheck = Join-Path $testRoot 'UsbChecks.exe'
+& $compilerPath /nologo /target:exe /main:UsbTests ('/out:' + $usbCheck) /r:System.dll /r:System.Core.dll /r:System.Management.dll (Join-Path $sourceRoot 'PrinterTransport.cs') (Join-Path $sourceRoot 'UsbDiscovery.cs') (Join-Path $sourceRoot 'tests/TransportLifecycleTests.cs') (Join-Path $sourceRoot 'tests/UsbTests.cs')
+if ($LASTEXITCODE -ne 0) { throw 'Could not compile automatic USB checks.' }
+& $usbCheck
+if ($LASTEXITCODE -ne 0) { throw 'USB checks failed.' }

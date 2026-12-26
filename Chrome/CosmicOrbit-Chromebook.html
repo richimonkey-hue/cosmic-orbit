@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Cosmic Orbit • Ender USB monitor</title>
+<style>
+*{box-sizing:border-box}body{color-scheme:dark;--ink:#f4f7ff;--dim:#a5b6cf;--line:#2c3b55;--sky:#85dffc;--gold:#ffb479;--mint:#67e9bd;margin:0;background:#090f1e;color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:24px 28px}header,.bar,.line,.metric,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{margin-bottom:32px}strong{font-size:20px;letter-spacing:-.6px}header strong{display:flex;align-items:center;gap:14px}.orbit{display:inline-block;width:33px;height:33px;border-radius:50%;background:linear-gradient(135deg,#a4f7fc,#408cc8 60%,#244571);position:relative}.orbit:after{content:"";position:absolute;inset:9px -8px;border:2px solid #e1e8ff;border-radius:50%;transform:rotate(-32deg);border-top-color:transparent}label{display:flex;gap:8px;align-items:center;cursor:pointer}input{accent-color:var(--sky);width:17px;height:17px}h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1.2px;line-height:1.3}h2{font-size:18px;letter-spacing:-.35px}small,p,label,summary,footer{color:var(--dim);font-size:14px}p{margin-top:7px}.bar{padding:24px 0 28px;align-items:center;border-top:1px solid var(--line)}.bar>div:first-child{flex:1;min-width:min(100%,300px)}.status{color:var(--sky);font-size:13px;font-weight:650;display:flex;align-items:center;gap:9px;margin-bottom:8px}.status:before,.dot:before{content:"";width:8px;height:8px;background:currentColor;display:inline-block;border-radius:50%}.live{color:var(--mint)}.warn{color:var(--gold)}button,select{background:#202e46;border:1px solid #354964;border-radius:10px;color:var(--ink);font:600 14px system-ui;padding:11px 16px;cursor:pointer}button.primary{background:var(--sky);border-color:var(--sky);color:#071529;padding:13px 20px}button:hover{filter:brightness(1.12)}button:disabled{opacity:.5;cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid var(--gold)}.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}section,details{background:#111b2e;border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}.metric{justify-content:flex-start;align-items:stretch;margin:23px 0 20px}.metric>div{flex:1}.metric>div+div{padding-left:22px;border-left:1px solid var(--line)}.dot{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:14px;font-weight:600}.dot.blue{color:var(--sky)}.num{font:600 clamp(26px,3.2vw,39px)/1.45 system-ui;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}canvas{width:100%;height:158px;display:block}.view{display:grid;place-items:center;overflow:hidden;aspect-ratio:16/10;background:#0a1221;border-radius:12px;margin:18px 0 14px;color:var(--dim);text-align:center}.view video{width:100%;height:100%;object-fit:contain;min-height:0}.view svg{display:block;margin:0 auto 12px;color:#7187a6}.actions{justify-content:flex-start;gap:9px}.actions select{max-width:100%;min-width:0;flex:1}progress{width:100%;height:10px;accent-color:var(--mint);margin:14px 0 0}.wide{grid-column:1/-1}#job{overflow-wrap:anywhere}details{margin-top:18px;padding:16px 22px}summary{cursor:pointer;font-weight:600}pre{font:13px/1.6 monospace;max-height:210px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#bdd4eb}footer{font-size:13px;padding:19px 0;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}a{color:var(--sky)}[hidden]{display:none!important}@media(max-width:760px){main{padding:18px 14px}.grid{grid-template-columns:1fr}section{padding:16px}header{margin-bottom:16px}label{font-size:13px}.bar{padding:18px 0}.bar button{width:100%}}
+</style>
+<main>
+<header><strong><i class="orbit"></i>Cosmic Orbit</strong><label><input type="checkbox" id="auto" checked>Auto-reconnect USB</label></header>
+<div class="bar"><div><div id="status" class="status" role="status">Checking USB</div><h1>Ender-3 V3 SE</h1><p id="hint">Looking for a previously approved printer…</p></div>
+<button class="primary" id="choose">Choose printer</button><button id="disconnect" hidden>Disconnect</button></div>
+<div class="grid">
+<section><div class="line"><h2>Temperatures</h2><small id="stamp">Last 5 minutes</small></div>
+<div class="metric"><div><span class="dot">Nozzle</span><div class="num" id="nozzle">— °C</div><small id="nTarget">Target —</small></div>
+<div><span class="dot blue">Bed</span><div class="num" id="bed">— °C</div><small id="bTarget">Target —</small></div></div>
+<canvas id="chart" aria-label="Nozzle and bed temperatures in degrees Celsius over the last five minutes"></canvas></section>
+<section><div class="line"><h2>Print camera</h2><button id="camera">Start camera</button></div>
+<div class="view"><video hidden muted playsinline autoplay id="video"></video><div id="placeholder"><svg width="46" height="40" viewBox="0 0 46 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="30" height="26" rx="6"/><path d="M32 16L44 10V30L32 24Z"/><circle cx="17" cy="20" r="6"/></svg><span id="cameraInfo">Camera off</span></div></div>
+<div class="actions"><select aria-label="Camera" disabled id="cams"><option>Default camera</option></select><button id="snap" disabled>Snapshot</button></div></section>
+<section class="wide"><div class="line"><h2>SD card print</h2><strong id="percent">—</strong></div><p id="job">Waiting for printer status.</p><progress hidden id="progress" max="100" value="0"></progress></section>
+</div>
+<details><summary>Connection details</summary><p>Connect an idle printer with a USB data cable and close any other printer apps. Select its serial port when Chrome asks. If Chrome forgets a device, choose it again. This page only reads printer status.</p><pre id="log"></pre></details>
+<footer><span>CosmicMonkeyDesigns · Chrome USB monitor · Beta 3</span><span>Local only · Keep this tab open</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),serial=navigator.serial,auto=$('auto');
+function read(k){try{return localStorage.getItem('co3.'+k)}catch{return null}}
+function save(k,v){try{localStorage.setItem('co3.'+k,v)}catch{}}
+auto.checked=read('auto')!=='off';
+const logs=[],points=[];
+function note(msg){logs.unshift(new Date().toLocaleTimeString()+'  '+msg);logs.length=Math.min(logs.length,60);$('log').textContent=logs.join('\n')}
+function status(title,msg,type=''){ $('status').textContent=title;$('status').className='status '+type;$('hint').textContent=msg }
+function graph(){
+ const c=$('chart'),d=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+ c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);g.font='12px system-ui';
+ const now=Date.now();while(points.length&&points[0].time<now-300000)points.shift();
+ const y=v=>h-23-(h-34)*v/300;
+ g.fillStyle='#99afc9';g.strokeStyle='#293a50';
+ for(let v=0;v<=300;v+=100){g.fillText(v,0,y(v)+4);g.beginPath();g.moveTo(32,y(v));g.lineTo(w,y(v));g.stroke()}
+ g.fillText('−5 min',31,h-2);g.fillText('Now',w-29,h-2);
+ for(const [key,col] of [['n','#ffb479'],['b','#85dffc']]){
+  let prev;g.lineWidth=2;g.fillStyle=g.strokeStyle=col;
+  for(const p of points){if(!Number.isFinite(p[key]))continue;
+   const x=w-4-(w-36)*(now-p.time)/300000, yy=y(p[key]);g.beginPath();
+   if(prev&&p.time-prev.time<15000){g.moveTo(prev.x,prev.y);g.lineTo(x,yy);g.stroke()}
+   else {g.arc(x,yy,2,0,2*Math.PI);g.fill()}prev={x,y:yy,time:p.time};
+  }
+ }
+}
+function clearLive(){points.length=0;graph();$('nozzle').textContent=$('bed').textContent='— °C';$('nTarget').textContent=$('bTarget').textContent='Target —';$('stamp').textContent='Last 5 minutes';$('job').textContent='Waiting for printer status.';$('percent').textContent='—';$('progress').hidden=true}
+function temperature(line){
+ const point={time:Date.now()};
+ for(const [rx,key,id] of [[/\bT\d*:\s*(-?\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?/i,'n','nozzle'],[/\bB:\s*(-?\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?/i,'b','bed']]){
+  const m=line.match(rx);if(!m)continue;
+  point[key]=Number(m[1]);$(id).textContent=point[key].toFixed(1)+' °C';$(key+'Target').textContent=m[2]?'Target '+Number(m[2])+' °C':'Target —'
+ }
+ if(point.n==null&&point.b==null)throw Error('No temperature data');
+ points.push(point);$('stamp').textContent='Updated '+new Date().toLocaleTimeString();graph();
+}
+function sd(report,file){
+ const m=report.match(/SD printing byte\s*(\d+)\s*\/\s*(\d+)/i),name=file.match(/Current file:\s*([^\r\n]+)/i)?.[1]?.trim();
+ const pct=m&&Number(m[2])?Math.min(100,100*Number(m[1])/Number(m[2])):null;
+ $('percent').textContent=pct==null?'—':pct.toFixed(1)+'%';$('progress').hidden=pct==null;$('progress').value=pct||0;
+ $('job').textContent=(name&&!/^\(no file\)$/i.test(name)?name+' · ':'')+(m?'Printing from SD card':/Not SD printing/i.test(report)?'No active SD feed':'Card status unavailable');
+}
+let session=null,scanning=false,choosing=false,attempt=0,preferred=null,retryAt=0,blocked=new WeakSet(),paused=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const usbKey=p=>{const i=p.getInfo();return i.usbVendorId!=null&&i.usbProductId!=null?i.usbVendorId+':'+i.usbProductId:''};
+function buttons(){
+ $('choose').disabled=!serial||choosing||!!session;$('choose').hidden=!!session;$('disconnect').hidden=!session;
+ $('disconnect').disabled=!!session?.closing;auto.disabled=!serial;
+}
+function rejectPending(s,why){if(s.pending)s.pending.finish(Error(why))}
+function receive(s,line){
+ if(session!==s||s.closing||!line)return;
+ if(/^(!!|Error:.*(?:kill|thermal|heating))|thermal runaway|printer halted|heating failed/i.test(line)){paused=true;stop(s,'Printer fault','Inspect the printer before reconnecting.');return}
+ if(/^start$/i.test(line)&&s.verified){stop(s,'Printer restarted','Waiting for USB to settle.');return}
+ const q=s.pending;if(!q)return;
+ if(q.lines.length>=120){q.finish(Error('Unexpected serial response'));return}
+ q.lines.push(line);if(/^ok(?:\s|$)/i.test(line))q.finish(null);
+}
+async function pump(s){
+ let buf='',dec=new TextDecoder();
+ try{while(!s.closing){
+  const {value,done}=await s.reader.read();if(done)break;
+  buf+=dec.decode(value,{stream:true});const rows=buf.split('\n');buf=rows.pop();
+  if(buf.length>4096)throw Error('Bad framing');
+  for(const line of rows)receive(s,line.trim());
+ }}catch(e){if(!s.closing)note(e.message)}
+ finally{s.reader.releaseLock();if(!s.closing)stop(s,'USB disconnected','Connect the cable to resume monitoring.')}
+}
+function query(s,cmd){
+ if(!['M115','M105','M27','M27 C'].includes(cmd)||s.pending||s.closing||session!==s||(!s.verified&&cmd!=='M115'))return Promise.reject(Error('Unavailable'));
+ return new Promise((resolve,reject)=>{
+  const q={lines:[],finish(e){if(s.pending!==q)return;clearTimeout(q.timer);s.pending=null;e?reject(e):resolve(q.lines.join('\n'))}};
+  s.pending=q;q.timer=setTimeout(()=>q.finish(Error('No response to '+cmd)),6500);
+  s.writer.write(new TextEncoder().encode(cmd+'\n')).catch(e=>q.finish(e))
+ })
+}
+async function stop(s,title,msg){
+ if(s!==session||s.closing)return;s.closing=true;buttons();rejectPending(s,'Disconnected');clearLive();note(title);status(title,msg,'warn');
+ try{await s.opened}catch{}
+ try{await s.reader?.cancel()}catch{}try{await s.reading}catch{}
+ try{await s.writer?.abort()}catch{}try{s.writer?.releaseLock()}catch{}try{await s.port.close()}catch{}
+ if(session===s){session=null;retryAt=Date.now()+4000;buttons()}
+}
+async function connect(port){
+ if(session)return;
+ const s=session={port,verified:false};buttons();status('Connecting','Verifying the printer at 115200 baud…');note('Opening USB serial');
+ try{
+  s.opened=port.open({baudRate:115200,flowControl:'none'});await s.opened;if(s.closing)return;
+  s.reader=port.readable.getReader();s.reading=pump(s);s.writer=port.writable.getWriter();
+  await wait(1500);if(s.closing||s!==session)return;
+  const id=await query(s,'M115');
+  if(!/FIRMWARE_NAME:[^\r\n]*(Marlin|Creality)/i.test(id)||!/\bMACHINE_TYPE:\s*Ender[-_ ]*3[-_ ]*V3[-_ ]*SE(?=\s|$)/i.test(id)){
+   blocked.add(port);return stop(s,'Model not verified','Choose an Ender-3 V3 SE with stock firmware.')
+  }
+  s.verified=true;preferred=port;save('key',usbKey(port));note('Ender-3 V3 SE verified');
+  let cycle=0;
+  while(session===s&&!s.closing){
+   temperature(await query(s,'M105'));
+   if(!cycle++)status('USB connected','Monitoring locally at 115200 baud.','live');
+   if(cycle%3===1){const report=await query(s,'M27');sd(report,await query(s,'M27 C'))}
+   await wait(2000)
+  }
+ }catch(e){
+  if(s.closing||s!==session)return;
+  if(!s.verified&&s.reader)blocked.add(port);
+  await stop(s,'Connection unavailable',e.message+' Check the USB cable and close other printer apps.')
+ }
+}
+async function scan(){
+ if(!serial||!auto.checked||paused||scanning||choosing||session||Date.now()<retryAt)return;
+ const turn=attempt;scanning=true;
+ try{
+  const all=await serial.getPorts();
+  if(turn!==attempt||session||!auto.checked||choosing||paused)return;
+  const key=read('key'),eligible=all.filter(p=>!blocked.has(p)&&usbKey(p)&&usbKey(p)===key);
+  if(preferred&&eligible.includes(preferred))connect(preferred);
+  else if(eligible.length===1)connect(eligible[0]);
+  else if(eligible.length>1)status('Multiple adapters','Choose the printer you want to monitor.');
+  else if(!all.length||!key)status('Waiting for USB','Plug in your idle printer. Choose its port to allow access in Chrome.');
+  else if(!all.some(p=>blocked.has(p)))status('Waiting for Ender','Reconnect the printer or choose a different USB port.')
+ }catch{status('Serial access blocked','Open in Chrome. Managed devices may restrict serial access.','warn')}
+ finally{scanning=false}
+}
+$('choose').onclick=async()=>{
+ if(!serial||choosing||session)return;choosing=true;attempt++;buttons();
+ try{const p=await serial.requestPort();if(!usbKey(p)){status('Choose a USB device','Select the cable connected to your printer.');return}
+  paused=false;blocked.delete(p);connect(p)
+ }catch(e){if(e.name!=='NotFoundError')status('Could not select a port',e.message,'warn')}
+ finally{choosing=false;buttons()}
+};
+auto.onchange=()=>{attempt++;save('auto',auto.checked?'on':'off');if(auto.checked){retryAt=0;scan()}else if(!session)status('Auto-reconnect off','Choose a printer to connect manually.')};
+$('disconnect').onclick=()=>{attempt++;auto.checked=false;save('auto','off');if(session)stop(session,'Disconnected','Auto-reconnect is off. Choose a printer to connect again.')};
+if(serial){
+ serial.addEventListener('disconnect',e=>{if(e.target===session?.port||e.port===session?.port&&session)stop(session,'USB disconnected','Reconnect the cable to resume monitoring.')});
+ serial.addEventListener('connect',e=>{blocked.delete(e.port||e.target);retryAt=0;scan()});
+ if(auto.checked)scan();else status('Auto-reconnect off','Choose a printer to connect manually.');
+ setInterval(scan,3000)
+}else status('Web Serial unavailable','Open this file in desktop Chrome on a Chromebook or PC.','warn');
+buttons();graph();window.addEventListener('resize',graph);
+let stream;
+function cameraOff(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('video').hidden=true;$('placeholder').hidden=false;$('cameraInfo').textContent='Camera off';$('snap').disabled=true;$('camera').textContent='Start camera'
+}
+async function cameraOn(){
+ const id=$('cams').value;cameraOff();$('camera').disabled=true;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:id&&id!=='Default camera'?{deviceId:{exact:id}}:true,audio:false});
+  const track=stream.getVideoTracks()[0];track.onended=()=>{if(stream?.getVideoTracks()[0]===track)cameraOff()};
+  $('video').srcObject=stream;await $('video').play();$('video').hidden=false;$('placeholder').hidden=true;$('camera').textContent='Stop camera';$('snap').disabled=false;
+  const cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  $('cams').replaceChildren(...cams.map((c,i)=>new Option(c.label||'Camera '+(i+1),c.deviceId)));$('cams').value=track.getSettings().deviceId;$('cams').disabled=cams.length<2
+ }catch{cameraOff();$('cameraInfo').textContent='Check camera access in Chrome.'}
+ finally{$('camera').disabled=false}
+}
+$('camera').onclick=()=>stream?cameraOff():cameraOn();$('cams').onchange=()=>{if(stream)cameraOn()};
+$('snap').onclick=()=>{const v=$('video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const a=document.createElement('a');a.download='Orbit-'+Date.now()+'.png';a.href=c.toDataURL();a.click()};
+window.addEventListener('pagehide',()=>{cameraOff();if(session)stop(session,'Disconnected','Page closed.')});
+</script>
+</html>

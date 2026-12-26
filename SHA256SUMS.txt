@@ -1,1 +1,2 @@
-788f0b9948133c375b33870e1955c15b8a2f948efd6fb0938ecc0a13a5b82cab  CosmicOrbit-Setup-Beta2.1.exe
+94d35f1d3399471860b5d5d0105d48ea3ede7582403d99e96d268d2de5d6bf02  CosmicOrbit-Setup-Beta3.exe
+375fa9bad3e0cea3f186e80c4c4db5ec1a3a0d9a28d84a3435ac0d81d5812255  CosmicOrbit-Chromebook.html

@@ -1,7 +1,5 @@
-CameraChoice
-Camera selection and preview retry policy passed (10 checks).
-result=0
-Transport
+Beta 3 | Simulations only. No physical printer, Windows desktop, or ChromeOS hardware used.
+
 PASS offset read, bounded update, readback and save
 PASS offset writes rejected during storage-card printing
 PASS constructor and handshake send only identity and telemetry
@@ -26,8 +24,7 @@ PASS homing preflight detects an SD job started since last poll
 PASS USB-start preflight leaves an existing SD job untouched
 PASS five-second idle SD polling detects physical-screen print
 ALL 23 TRANSPORT TESTS PASSED. Fake channels only; no printer accessed.
-result=0
-TransportLifecycle
+
 PASS idle handshake creates no fake print
 PASS USB starts at preflight and completes only after M400
 PASS snapshot and event consumers cannot mutate transport state
@@ -44,4 +41,35 @@ PASS late status pair cannot resurrect explicitly completed SD session
 PASS disconnecting SD monitoring interrupts observation without ending printer job
 PASS Done printing file never substitutes for USB M400 acknowledgement
 ALL 15 LIFECYCLE TESTS PASSED. Fake channels and clock only; no printer accessed.
-result=0
+
+PASS USB bridge on a new PC
+PASS renumbered port
+PASS ambiguous bridges stay closed
+PASS named printer takes priority
+PASS skip stale, Bluetooth and unrelated ports
+PASS allow boot settling
+PASS reject Ender-3 V3 KE without sending other commands
+PASS allow boot settling
+PASS reject Unknown without sending other commands
+PASS allow boot settling
+M115,M105,M27,M27 C,M105
+PASS read-only automatic handshake
+PASS idle unplug permits reconnect
+PASS emergency stop blocks watcher
+PASS thermal fault blocks watcher
+ALL 14 USB CHECKS PASSED
+
+Chrome simulation
+PASS sim.prompts===0 && sim.opens===0
+PASS sim.prompts===1 && sim.opens===1 && sim.events.join(",")==="M115,M105,M27,M27 C"
+PASS document.querySelector("#nozzle").textContent==="208.1 °C" && document.querySelector("#job").textContent.includes("SHIELD.GCO")
+PASS camera and snapshot Orbit-1798319587419.png
+PASS document.querySelector("#nozzle").textContent==="— °C"
+PASS sim.prompts===1 && sim.opens===2
+PASS sim.prompts===0 && sim.opens===1
+PASS sim.opens===0 && sim.prompts===0 && !auto.checked
+PASS sim.opens===0 && sim.prompts===0
+PASS sim.events.join(",")==="M115"
+PASS paused && sim.opens===2
+PASS document.body.scrollWidth<=380
+PASS no JS errors

@@ -1,12 +1,14 @@
 ---
 name: Bug report
-about: Report a problem with setup, camera preview or printing
+about: Report a problem with setup, USB detection, monitoring or printing
 ---
-**Windows version and Orbit build**
+**Orbit build and platform (Windows version or ChromeOS and Chrome versions)**
 
-**Fresh installation or previous copy present?**
+**Fresh install, upgrade or saved Chrome file?**
 
 **Printer or webcam model, if relevant**
+
+**For USB issues, was the printer detected automatically? Did manual selection work?**
 
 **Steps to reproduce safely**
 

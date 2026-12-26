@@ -1,4 +1,4 @@
-﻿// Stock Marlin serial host. No printer I/O occurs until Connect is explicitly called.
+﻿// Marlin transport. Automatic discovery uses a stricter model check than manual connections.
 // https://marlinfw.org/docs/features/host_interface.html
 // https://marlinfw.org/docs/gcode/M112.html
 using System;
@@ -309,7 +309,17 @@ namespace PrintDesk
                 : "SD card state unknown — live temperatures only";
         }
 
-        public void Connect(string port, int baud)
+        private bool requireEnder, holdReconnect, rejectedUsb;
+        private DateTime identifyAfter, handshakeDeadline;
+        public bool HoldReconnect {get {lock(gate)return holdReconnect;}}
+        public bool RejectedUsb {get {lock(gate)return rejectedUsb;}}
+        internal static bool EnderName(string line)
+        {
+            return Regex.IsMatch(line??"", @"\bEnder[-_ ]*3[-_ ]*V3[-_ ]*SE\b",RegexOptions.IgnoreCase);
+        }
+        public void Connect(string port, int baud) { ConnectCore(port,baud,false); }
+        public void ConnectEnder(string port) { ConnectCore(port,115200,true); }
+        private void ConnectCore(string port, int baud,bool automatic)
         {
             if (String.IsNullOrWhiteSpace(port)) throw new ArgumentException("Choose a COM port.");
             if (baud < 9600 || baud > 1000000) throw new ArgumentOutOfRangeException("baud");
@@ -321,6 +331,10 @@ namespace PrintDesk
                 try { fresh.Open(); }
                 catch { fresh.Dispose(); throw; }
                 channel = fresh;
+                requireEnder=automatic;
+                holdReconnect=rejectedUsb=false;
+                identifyAfter=UtcNow.AddMilliseconds(automatic?1450:0);
+                handshakeDeadline=UtcNow.AddSeconds(27);
                 controls.Clear(); pending = null; probeOffset=null;
                 file.Clear(); nextFile = acknowledgedFile = 0;
                 running = connecting = true;
@@ -561,6 +575,7 @@ namespace PrintDesk
             {
                 if (disposed) throw new ObjectDisposedException("PrinterTransport");
                 if (!running || channel == null) throw new InvalidOperationException("There is no open printer connection.");
+                holdReconnect=true;
                 // Send out of band rather than through the normal acknowledgement queue.
                 // A software request is not a safety-rated emergency stop.
                 bool written = false;
@@ -699,6 +714,10 @@ namespace PrintDesk
         {
             if (!running) return;
             DateTime now = UtcNow;
+            if(requireEnder && connecting) {
+                if(now<identifyAfter)return;
+                if(now>=handshakeDeadline)throw new IOException("USB identification expired.");
+            }
             if (pending != null)
             {
                 if (resendQueued && now >= resendAfter)
@@ -763,6 +782,7 @@ namespace PrintDesk
             {
                 if (printing) throw new IOException("The printer restarted during a print. File feed stopped; the job will not be replayed.");
                 InterruptJob("Printer restart reported; its previous physical job state is unknown");
+                if(connected)handshakeDeadline=UtcNow.AddSeconds(27);
                 connected = false; connecting = true;
                 firmwareIdentified = firmwareSupported = numbered = resendQueued = resetPending = false;
                 cardPrinting = cardStatusKnown = cardReportSeen = cardFileSeen = false;
@@ -810,10 +830,14 @@ namespace PrintDesk
             TemperatureUpdate temperature = ParseTemperature(line);
             if (temperature != null)
                 notifications.Enqueue(delegate { Action<TemperatureUpdate> h = Temperatures; if (h != null) h(temperature); });
-            if (line.IndexOf("FIRMWARE_NAME:", StringComparison.OrdinalIgnoreCase) >= 0)
+            if (pending!=null && pending.Kind==Kind.Identify && line.IndexOf("FIRMWARE_NAME:", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 firmwareIdentified = true;
                 firmwareSupported = line.IndexOf("Marlin", StringComparison.OrdinalIgnoreCase) >= 0 || line.IndexOf("Creality", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (requireEnder && !Regex.IsMatch(line,@"\bMACHINE_TYPE:\s*Ender[-_ ]*3[-_ ]*V3[-_ ]*SE(?=\s|$)",RegexOptions.IgnoreCase)) {
+                    rejectedUsb=true;
+                    throw new IOException("USB device did not identify as Ender-3 V3 SE.");
+                }
                 QueueLog(line);
             }
 
@@ -866,6 +890,7 @@ namespace PrintDesk
                 }
                 else if (completed.Kind == Kind.Identify)
                 {
+                    if(requireEnder && (!firmwareIdentified || !firmwareSupported))rejectedUsb=true;
                     if (!firmwareIdentified || !firmwareSupported)
                         throw new IOException("The printer did not identify as Marlin/Creality firmware. USB control remains disabled.");
                 }
@@ -998,6 +1023,8 @@ namespace PrintDesk
                 {
                     if (running)
                     {
+                        if(printing || canceling || idleActionPending || ex.Message.StartsWith("Printer reported a fault:",StringComparison.Ordinal))holdReconnect=true;
+                        if(requireEnder && connecting && (firmwareIdentified || ex.Message.Contains("timed out") || ex.Message.Contains("identification expired")))rejectedUsb=true;
                         InterruptJob("Printer connection fault: " + ex.Message);
                         running = connected = connecting = printing = paused = canceling = false;
                         clogRecoveryStage = 0; clogRecoveryLift = 0;

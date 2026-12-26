@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-set "LOG=%LOCALAPPDATA%\CosmicMonkeyDesigns\OrbitBeta21"
+set "LOG=%LOCALAPPDATA%\CosmicMonkeyDesigns\OrbitBeta3"
 if not exist "%LOG%" mkdir "%LOG%"
 if not exist "CosmicOrbit.exe" (
  echo Extract the entire ZIP first. CosmicOrbit.exe must be next to this file.
