@@ -1,10 +1,10 @@
 # Cosmic Orbit
 Free USB companion for the Creality Ender-3 V3 SE · Beta 3 by CosmicMonkeyDesigns
 
-## [⬇ Download Windows installer](https://github.com/richimonkey-hue/cosmic-orbit/raw/refs/heads/main/downloads/CosmicOrbit-Setup-Beta3.exe)
+## [⬇ Download Windows installer](https://github.com/richimonkey-hue/cosmic-orbit/releases/download/v1.0.3-beta.3/CosmicOrbit-Setup-Beta3.exe)
 Open **CosmicOrbit-Setup-Beta3.exe** on a Windows x64 PC. Includes automatic USB connection, model preparation, printing, camera preview and timelapses.
 
-### [⬇ Download Chromebook monitor](https://github.com/richimonkey-hue/cosmic-orbit/raw/refs/heads/main/Chrome/CosmicOrbit-Chromebook.html)
+### [⬇ Download Chromebook monitor](https://github.com/richimonkey-hue/cosmic-orbit/releases/download/v1.0.3-beta.3/CosmicOrbit-Chromebook.html)
 Open the saved file in Chrome and select **Choose printer**. View temperatures, SD print progress and your camera. Monitoring only.
 
 **No ZIP or source code needed.** Start with an idle printer and a USB data cable. Opening a serial port can reset some boards. Run only one printer app at a time and supervise prints.

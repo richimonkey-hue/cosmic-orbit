@@ -1,8 +1,8 @@
 # Cosmic Orbit 1.0.3 • Beta 3
 
-**Windows** — [Download the installer (.exe)](https://github.com/richimonkey-hue/cosmic-orbit/raw/refs/heads/main/downloads/CosmicOrbit-Setup-Beta3.exe)
+## [⬇ Download Windows installer (.exe)](https://github.com/richimonkey-hue/cosmic-orbit/releases/download/v1.0.3-beta.3/CosmicOrbit-Setup-Beta3.exe)
 
-**Chromebook** — [Download the monitor (.html)](https://github.com/richimonkey-hue/cosmic-orbit/raw/refs/heads/main/Chrome/CosmicOrbit-Chromebook.html)
+### [⬇ Download Chromebook monitor (.html)](https://github.com/richimonkey-hue/cosmic-orbit/releases/download/v1.0.3-beta.3/CosmicOrbit-Chromebook.html)
 
 Skip the source code ZIP. Beta 3 adds automatic USB discovery and idle reconnection on Windows, plus a standalone Chromebook monitor.
 
