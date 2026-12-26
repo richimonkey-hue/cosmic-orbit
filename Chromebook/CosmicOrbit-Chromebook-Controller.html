@@ -1,0 +1,741 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Cosmic Orbit | Chromebook Controller</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17263a;--sub:#53657a;--line:#dde5ea;--main:#006d63;--wash:#e3f6ef;--red:#b52939}
+body{margin:0;color:var(--ink);background:#f2f6f8;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap,footer{width:min(1130px,94%);margin:auto}
+header{background:#132239;color:white;position:sticky;top:0;z-index:2;box-shadow:0 1px 6px #15345112}
+.wrap,.row,.group,.brand,.metric,.title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wrap,.row{justify-content:space-between}
+.wrap{min-height:68px;padding:9px 0}
+.brand{font-weight:730;font-size:21px;letter-spacing:-.8px;gap:11px}
+.brand span{font-size:13px;font-weight:500;letter-spacing:.1px;color:#bbccdf;border-left:1px solid #42546a;padding-left:14px;margin-left:5px}
+.brand svg{width:40px;height:38px}
+button,select,input{font:inherit;font-size:14px;font-weight:620;border:1px solid #ccd7de;background:white;color:var(--ink);padding:11px 16px;border-radius:11px;max-width:100%;min-height:44px}
+button,select,summary{cursor:pointer}
+button{display:inline-flex;justify-content:center;align-items:center;gap:7px;transition:background .12s}
+button:hover:enabled,select:hover:enabled{background:#edf5f7;border-color:#97acba}
+button:active:enabled{transform:translateY(1px)}
+button:disabled,select:disabled,input:disabled{color:#788695;background:#eff3f6;border-color:#e2e9ee;cursor:default;opacity:1}
+button.main:enabled{background:var(--main);border-color:var(--main);color:white}
+button.main:enabled:hover{background:#00574f}
+button.danger:enabled{background:var(--red);color:white;border-color:var(--red)}
+button.danger:hover:enabled{background:#971d2c}
+button.outline{color:#eef6ff;border-color:#52657c;background:transparent}
+button.outline:hover:enabled{background:#2a415d}
+button svg,.title svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.title svg{color:var(--main);width:23px;height:23px}
+:focus-visible{outline:3px solid #388ae6;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3vw,32px);letter-spacing:-1.25px;line-height:1.2}
+h2{font-size:19px;letter-spacing:-.55px}
+h3{font-size:21px;letter-spacing:-.5px;overflow-wrap:anywhere}
+p,small,footer,label,summary{color:var(--sub);font-size:14px}
+p{margin-top:6px}
+small{font-size:13px}
+#hero{padding:26px 0 20px;gap:18px}
+#hero>div:first-child{flex:1;min-width:min(100%,350px)}
+.pill{display:inline-flex;gap:7px;align-items:center;background:#e1e8ee;color:#405369;padding:5px 10px;border-radius:22px;font-weight:650;font-size:12px}
+.pill:before{content:'';height:7px;width:7px;border-radius:50%;background:currentColor}
+.live{background:#d1f5e6;color:#016347}.demo{background:#ffe9b7;color:#805113}
+#notice{padding:12px 15px;background:#fff1d3;border:1px solid #f3d392;color:#754812;border-radius:11px;margin:0 0 15px;overflow-wrap:anywhere}
+#notice.error{background:#ffebeb;color:#922233;border-color:#f6c2c5}
+#notice.good{background:var(--wash);color:#00554d;border-color:#bde4d9}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:17px;align-items:start}
+section,.settings{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 6px #213a5104;padding:21px;min-width:0}
+#preview{display:flex;align-items:center;gap:15px;background:linear-gradient(120deg,#e4f5f1,#f1f7fb);border-radius:13px;padding:10px 17px 10px 8px;margin:17px 0 14px;min-height:158px}
+#printer{width:42%;max-width:192px;flex:none}
+#preview>div{min-width:0;flex:1}
+#job{font-size:14px;overflow-wrap:anywhere}
+#percent{color:var(--main);font-size:19px}
+progress{accent-color:var(--main);height:12px;width:100%}
+#files,#cams{flex:1;min-width:0;text-overflow:ellipsis}
+#list,#snap{padding-inline:12px}
+#actions{margin-top:10px}
+#actions button,.buttons button{flex:1}
+.metric{margin:17px 0 14px;flex-wrap:nowrap;gap:12px}
+.metric>div{flex:1;padding:12px 15px;border:1px solid var(--line);border-radius:13px;background:#fafcfd}
+.dot{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
+.dot:before{content:'';width:9px;height:9px;background:#ee733d;border-radius:50%}
+.blue:before{background:#377fc6}
+.num{font-size:clamp(23px,3vw,32px);font-weight:690;letter-spacing:-1px;margin:3px 0}
+#cool:enabled{color:#165da4}
+#pla:enabled,#petg:enabled{background:#fff2e7;border-color:#f5d6be;color:#934413}
+summary{font-weight:620;list-style:none;padding:4px 0}
+summary:after{content:'+';float:right;font-size:19px;line-height:1}
+details[open]>summary:after{content:'−'}
+details{border-top:1px solid var(--line);margin-top:15px;padding-top:11px}
+details .group{margin-top:10px}
+.fields label{flex:1;min-width:80px}
+.fields input{display:block;width:100%;margin-top:4px;padding:8px}
+.fields{align-items:end}
+#chart{height:126px;width:100%;margin-top:16px;display:block}
+#coords{display:flex;justify-content:space-around;border-radius:10px;padding:11px 2px;margin:13px 0;background:#f2f6f8;font-weight:600}
+#pad{display:grid;grid-template-columns:repeat(3,1fr) 12px 1fr;gap:7px}
+#pad button{min-width:0;padding:10px 4px}
+#pad button:enabled{background:#edf7f5;color:#006155;border-color:#c5dfda}
+#pad button:enabled:hover{background:#cfeee6}
+#home:enabled{background:var(--main)!important;color:white!important}
+.view{height:174px;border-radius:12px;overflow:hidden;margin:12px 0;display:grid;place-items:center;text-align:center;background:#182a40;color:#b7cadf}
+.view svg{width:33px;height:33px;display:block;margin:0 auto 8px}
+.view video{height:100%;width:100%;object-fit:contain;min-height:0}
+.settings{margin-top:17px;padding:15px 21px}
+input[type=checkbox]{width:17px;height:17px;min-height:0;accent-color:var(--main)}
+pre{max-height:174px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+footer{font-size:12px;padding:16px 0 30px}
+dialog{padding:24px;max-width:min(435px,92vw);border:0;border-radius:18px;color:var(--ink)}
+dialog::backdrop{background:#0e203974}
+dialog .group{margin-top:18px;justify-content:flex-end}
+dialog p{white-space:pre-line;font-size:15px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:910px){.grid{grid-template-columns:1fr 1fr}section{padding:16px}button{padding-inline:11px}#preview{gap:5px}#printer{width:36%}.buttons{gap:6px}.buttons button{padding-inline:4px}}
+@media(max-width:775px){.grid{grid-template-columns:1fr}.brand span{display:none}#hero{padding:18px 0}.wrap{min-height:57px}.view{height:200px}#hero .group:last-child{width:100%}#hero button{flex:auto}#hero>div:first-child{min-width:100%}#printer{width:40%}.brand{font-size:18px;gap:6px}.brand svg{width:30px}#help svg{display:none}.metric>div{padding:10px}.metric{gap:8px}#preview{padding:12px 9px}.wrap button{font-size:13px;min-height:39px}#help{padding-inline:8px}body.active #help{display:none}}
+@media(max-width:395px){.buttons button{font-size:13px}#printer{width:32%}h3{font-size:18px}section{padding:13px}.title{gap:6px}.title h2{font-size:17px}#preview{gap:8px}.fields button{width:100%}}
+#sleepbar{padding:10px 15px;margin:0 0 16px;background:#e6edf2;border-radius:12px;justify-content:flex-start}
+#sleepbar small{margin-left:auto;font-weight:600}
+#sleepbar small.ok{color:#006458}#sleepbar small.bad{color:var(--red)}
+#retry{padding:4px 10px;min-height:30px}
+#sources{gap:3px;padding:4px;background:#edf2f6;border-radius:11px;margin-top:12px}
+#sources button{flex:1;padding:7px 4px;min-height:36px;border:0;background:transparent;color:var(--sub);font-size:13px}
+#sources [aria-pressed=true]{box-shadow:0 1px 4px #18304a20;color:var(--main);background:white}
+#sources button:disabled{cursor:default}
+#preview{margin:11px 0 12px;min-height:142px;padding-block:6px}
+#printer{max-width:169px}
+#sleepbar input,.settings input{margin:0}
+#sleepbar label{cursor:pointer}
+#cancel:enabled{color:var(--red);border-color:#e5bac0}
+dialog{max-height:90dvh;overflow:auto}
+@media(max-width:650px){#sleepbar small{margin-left:0}#sleepbar{gap:4px 10px}#actions button{font-size:13px;padding-inline:6px}}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 48 44" aria-hidden="true"><circle cx="24" cy="22" r="15" fill="#61dfc4"/><path d="M11 14Q-6 33 16 27T45 10Q44 6 34 9" fill="none" stroke="#132239" stroke-width="6"/><ellipse cx="24" cy="22" rx="24" ry="7" transform="rotate(-32 24 22)" fill="none" stroke="#d4fff7" stroke-width="2.2"/><circle cx="36" cy="6" r="3" fill="#ffbc7c"/></svg>Cosmic Orbit<span>Chromebook Edition</span></div>
+<div class="group"><button id="help" class="outline" data-i="help">Quick guide</button><button class="danger" id="estop" data-i="stop" hidden>Emergency stop</button></div>
+</div></header>
+<main>
+<div id="hero" class="row"><div><div class="group"><h1>Ender-3 V3 SE</h1><span class="pill" id="status">Offline</span></div>
+<p id="hint" role="status">Plug in your idle printer with a USB data cable, then choose its port.</p></div>
+<div class="group"><button id="demo" data-i="play">Try demo</button><button id="choose" class="main" data-i="plug">Connect printer</button><button id="disconnect" hidden>Disconnect</button></div></div>
+<div class="row" id="sleepbar"><label class="group"><input type="checkbox" id="awake"> Keep awake while connected</label><small id="sleepState" role="status">Automatic during USB prints</small><button id="retry" hidden>Try again</button></div>
+<div role="alert" id="notice" hidden></div>
+<div class="grid">
+<section>
+<div class="row"><div class="title" data-i="sd"><h2>Print</h2></div><strong id="percent"></strong></div>
+<div class="group" id="sources"><button id="usb" aria-pressed="true">From Chromebook</button><button id="sd" aria-pressed="false">Printer SD card</button></div>
+<div id="preview">
+<svg id="printer" viewBox="0 0 210 166" aria-label="Illustration of an Ender printing a cube">
+<defs><pattern id="mesh" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .19 -.75 .38 0 0)"><path d="M14 0H0V14" stroke="#a1baca" fill="none" stroke-width=".8"/></pattern></defs>
+<path fill="#bfdcd9" d="M4 123l65-32 135 24-66 44z"/>
+<path fill="#172939" d="M21 113l100-30 65 23v24l-53 30-112-23z"/>
+<path fill="#39536b" d="M21 115l112 20v25L21 138z"/><path fill="#91a6b5" d="M21 115l56-29 109 20-53 30z"/>
+<path stroke="#21384c" stroke-width="13" fill="none" d="M52 106V16l113 21v80"/>
+<path stroke="#5b758a" stroke-width="3" fill="none" d="M47 104V10l122 22v83"/>
+<path stroke="#829fb0" stroke-width="4" d="M63 22v81M153 38v74"/>
+<path fill="#1a3548" d="M30 105l51-25 95 18v7l-52 28-94-19z"/>
+<path id="surface" fill="#526f81" d="M30 105l51-26 95 19-52 28z"/>
+<use href="#surface" fill="url(#mesh)" style="opacity:0"/>
+<path fill="url(#mesh)" d="M30 105l51-26 95 19-52 28z"/>
+<path fill="#038976" d="M82 82l30 5v26l-30-6z"/><path fill="#086354" d="M112 87l15-8v26l-15 8z"/><path fill="#66e1bf" d="M82 82l16-8 29 5-15 8z"/>
+<path stroke="#54bda9" stroke-width="1.2" d="M83 89l28 5m-28 1 28 5m-28 1 28 5"/>
+<path stroke="#233d52" stroke-width="12" d="M43 48l131 24"/><path stroke="#68869c" stroke-width="2" d="M43 44l131 24"/>
+<path stroke="#354e66" fill="none" stroke-width="3" d="M107 52C103 4 69 9 53 28"/>
+<path fill="#f79c51" d="M101 69h10l-5 11z"/>
+<path fill="#14273d" d="M89 41l10-5 31 6v26l-10 6-31-6z"/><path fill="#395369" d="M89 41l31 6v27l-31-6z"/>
+<circle fill="#14293c" cx="104" cy="57" r="10"/><circle fill="none" stroke="#728da1" stroke-width="2" cx="104" cy="57" r="6"/>
+<path fill="#23364b" d="M155 117l27-14 14 17-30 16z"/><path fill="#72e4ca" d="M161 118l19-10 7 9-20 10z"/>
+<path stroke="#101f31" stroke-width="3" d="M34 128l25 5"/><circle fill="#70edca" cx="117" cy="144" r="3"/>
+</svg>
+<div><h3 id="headline">Choose your print</h3><p id="job">Choose a sliced .gcode file to print over USB. No SD card needed.</p><progress hidden id="progress" max="100" value="0"></progress></div></div>
+<input id="file" type="file" accept=".gcode,.gco" hidden>
+<div class="group" id="picker" hidden><select id="files" aria-label="Print file" disabled><option>Choose a file</option></select><button id="list" data-i="refresh" disabled>Read card</button></div>
+<div class="group" id="actions"><button id="open" data-i="file">Open G-code</button><button id="start" class="main" data-i="play" disabled>Start print</button><button id="pause" hidden>Pause</button><button id="resume" class="main" hidden>Resume</button><button id="cancel" hidden>Stop print</button></div>
+<p id="jobtip" hidden></p>
+</section>
+<section><div class="row"><div class="title" data-i="temp"><h2>Temperature</h2></div><small id="stamp">°C</small></div>
+<div class="metric"><div><span class="dot">Nozzle</span><div class="num" id="nozzle">— °C</div><small id="nTarget">Target —</small></div><div><span class="dot blue">Bed</span><div class="num" id="bed">— °C</div><small id="bTarget">Target —</small></div></div>
+<div class="group buttons"><button id="pla" disabled>Heat PLA</button><button id="petg" disabled>Heat PETG</button><button id="cool" disabled>Cool down</button></div>
+<p id="heatInfo">Presets heat the nozzle and bed. Stay with the printer.</p>
+<details><summary>Custom temperatures &amp; fan</summary>
+<div class="group fields"><label>Nozzle °C<input id="hot" type="number" min="0" max="245" value="205"></label><label>Bed °C<input id="plate" type="number" min="0" max="90" value="60"></label><button id="setHeat" disabled>Apply heat</button></div>
+<small>Up to 245 °C / 90 °C. Set either value to 0 to turn it off.</small>
+<div class="group fields"><label>Part cooling fan %<input id="fan" type="number" min="0" max="100" value="100"></label><button id="setFan" disabled>Set fan</button></div></details>
+<details id="history"><summary>Last 5 minutes</summary><canvas id="chart" aria-label="Nozzle and bed temperature chart"></canvas></details></section>
+<section><div class="row"><div class="title" data-i="move"><h2>Move</h2></div><select aria-label="Step size" id="step"><option value="0.1">0.1 mm</option><option value="1" selected>1 mm</option><option value="10">10 mm</option></select></div>
+<div id="coords"><span id="x">X —</span><span id="y">Y —</span><span id="z">Z —</span></div>
+<div id="pad"><button data-axis="Y+" style="grid-column:2" disabled>Y +</button><button data-axis="Z+" style="grid-column:5" disabled>Z ↑</button>
+<button data-axis="X-" disabled>X −</button><button id="home" data-i="home" disabled>Home</button><button data-axis="X+" disabled>X +</button>
+<button data-axis="Y-" style="grid-column:2;grid-row:3" disabled>Y −</button><button data-axis="Z-" style="grid-column:5;grid-row:3" disabled>Z ↓</button></div>
+<p id="moveInfo">Clear the bed and home all axes to unlock movement.</p></section>
+<section><div class="row"><div class="title" data-i="camera"><h2>Camera</h2></div><button id="camera">Start camera</button></div>
+<div class="view"><video hidden muted playsinline autoplay id="video"></video><div id="placeholder"><span data-i="camera"></span><span id="cameraInfo">Camera off</span></div></div>
+<div class="group"><select aria-label="Camera" disabled id="cams"><option>Default camera</option></select><button id="snap" disabled>Snapshot</button></div></section>
+</div>
+<details class="settings"><summary>Connection settings &amp; activity</summary>
+<label class="group"><input type="checkbox" id="auto" checked> Reconnect to a previously approved USB printer when idle</label>
+<p>Use one printer app at a time. Chrome may ask you to select the USB port again. Turn off reconnect before swapping USB adapters.</p>
+<pre id="log"></pre></details>
+<footer class="row"><span>CosmicMonkeyDesigns · Chromebook Controller · Beta 1</span><span>Local only · Keep the printer in sight</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="question" aria-describedby="explain"><h2 id="question"></h2><p id="explain"></p><div class="group"><button id="dialogStop" class="danger" hidden>Emergency stop</button><button id="back" autofocus>Go back</button><button class="main" id="yes">Continue</button></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),serial=navigator.serial,auto=$('auto');
+function read(k){try{return localStorage.getItem('cc1.'+k)}catch{return null}}
+function save(k,v){try{localStorage.setItem('cc1.'+k,v)}catch{}}
+auto.checked=read('auto')!=='off';
+const logs=[],points=[];
+function note(msg){logs.unshift(new Date().toLocaleTimeString()+'  '+msg);logs.length=Math.min(logs.length,60);$('log').textContent=logs.join('\n')}
+function status(title,msg,type=''){ $('status').textContent=title;$('status').className='pill '+type;$('hint').textContent=msg }
+function graph(){
+ if(!$('history').open)return;const c=$('chart'),d=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+ c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);g.font='12px system-ui';
+ const now=Date.now();while(points.length&&points[0].time<now-300000)points.shift();
+ const y=v=>h-23-(h-34)*v/300;
+ g.fillStyle='#99afc9';g.strokeStyle='#293a50';
+ for(let v=0;v<=300;v+=100){g.fillText(v,0,y(v)+4);g.beginPath();g.moveTo(32,y(v));g.lineTo(w,y(v));g.stroke()}
+ g.fillText('−5 min',31,h-2);g.fillText('Now',w-29,h-2);
+ for(const [key,col] of [['n','#ffb479'],['b','#85dffc']]){
+  let prev;g.lineWidth=2;g.fillStyle=g.strokeStyle=col;
+  for(const p of points){if(!Number.isFinite(p[key]))continue;
+   const x=w-4-(w-36)*(now-p.time)/300000, yy=y(p[key]);g.beginPath();
+   if(prev&&p.time-prev.time<15000){g.moveTo(prev.x,prev.y);g.lineTo(x,yy);g.stroke()}
+   else {g.arc(x,yy,2,0,2*Math.PI);g.fill()}prev={x,y:yy,time:p.time};
+  }
+ }
+}
+function temperature(line){
+ const point={time:Date.now()};
+ for(const [rx,key,id] of [[/\bT\d*:\s*(-?\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?/i,'n','nozzle'],[/\bB:\s*(-?\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?/i,'b','bed']]){
+  const m=line.match(rx);if(!m)continue;
+  point[key]=Number(m[1]);$(id).textContent=point[key].toFixed(1)+' °C';$(key+'Target').textContent=m[2]?'Target '+Number(m[2])+' °C':'Target —'
+ }
+ if(point.n==null&&point.b==null)throw Error('No temperature data');
+ points.push(point);if(points.length>200)points.shift();$('stamp').textContent='Updated '+new Date().toLocaleTimeString();graph();
+}
+let stream;
+function cameraOff(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('video').hidden=true;$('placeholder').hidden=false;$('cameraInfo').textContent='Camera off';$('snap').disabled=true;$('camera').textContent='Start camera'
+}
+async function cameraOn(){
+ const id=$('cams').value;cameraOff();$('camera').disabled=true;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:id&&id!=='Default camera'?{deviceId:{exact:id}}:true,audio:false});
+  const track=stream.getVideoTracks()[0];track.onended=()=>{if(stream?.getVideoTracks()[0]===track)cameraOff()};
+  $('video').srcObject=stream;await $('video').play();$('video').hidden=false;$('placeholder').hidden=true;$('camera').textContent='Stop camera';$('snap').disabled=false;
+  const cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  $('cams').replaceChildren(...cams.map((c,i)=>new Option(c.label||'Camera '+(i+1),c.deviceId)));$('cams').value=track.getSettings().deviceId;$('cams').disabled=cams.length<2
+ }catch{cameraOff();$('cameraInfo').textContent='Check camera access in Chrome.'}
+ finally{$('camera').disabled=false}
+}
+$('camera').onclick=()=>stream?cameraOff():cameraOn();$('cams').onchange=()=>{if(stream)cameraOn()};
+$('snap').onclick=()=>{const v=$('video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const a=document.createElement('a');a.download='Orbit-'+Date.now()+'.png';a.href=c.toDataURL();a.click()};
+const icons={help:'M12 22a10 10 0 1 1 .01 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17h.1',play:'M6 4l13 8-13 8z',plug:'M6 8h12v4a6 6 0 0 1-12 0ZM9 8V3m6 5V3m-3 15v4',sd:'M5 21V8l6-6h8v19ZM12 6v4m4-4v4',temp:'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 9v9m6-12h3m-3 4h2',move:'M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3m4 4 3 3 3-3m4-4 3-3-3-3',home:'M2 11l10-9 10 9M5 9v12h5v-7h4v7h5V9',camera:'M2 6h13v12H2zM15 10l7-4v12l-7-4',stop:'M8 2h8l6 6v8l-6 6H8l-6-6V8ZM9 9h6v6H9z',refresh:'M4 11a8 8 0 0 1 14-5l2 3m0-6v6h-6M20 13a8 8 0 0 1-14 5l-2-3m0 6v-6h6',file:'M5 2h9l5 5v15H5ZM14 2v6h5M9 13h6m-6 4h4'};
+document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[e.dataset.i]+'"/></svg>'));
+$('history').ontoggle=graph;window.addEventListener('resize',graph);
+const wait=ms=>new Promise(r=>setTimeout(r,ms)), show=(id,b)=>$(id).hidden=!b, put=(id,v)=>$(id).textContent=v;
+let s=null,mode='usb',file=null,busyFile=false,paused=read('check')==='1',scanning=false,choosing=false,retryAt=0;
+const blocked=new WeakSet();
+function notify(msg='',type=''){put('notice',msg);$('notice').className=type;show('notice',!!msg);if(msg)note(msg)}
+function ask(title,body,yes='Continue',danger=false){
+ const d=$('dialog');if(d.open)return Promise.resolve(false);
+ show('dialogStop',!!s?.verified&&!s.demo);put('question',(s?.demo?'Demo · ':'')+title);put('explain',body);put('yes',yes);$('yes').className=danger?'danger':'main';
+ return new Promise(r=>{d.onclose=()=>r(d.returnValue==='yes');d.returnValue='';d.showModal();$('back').focus()})
+}
+$('back').onclick=()=>$('dialog').close('no');$('yes').onclick=()=>$('dialog').close('yes');
+$('help').onclick=()=>ask('Your first print',`1. Use a trusted .gcode file sliced for your Ender-3 V3 SE, nozzle and material. STL and 3MF models need a separate slicer first.
+
+2. Connect a powered, idle printer with a USB data cable. Close other printer apps. Select its serial port in Chrome. Opening a port can reset the printer.
+
+3. Choose From Chromebook → Open G-code, or Printer SD card → Read card. Clear the bed and check the printer before starting. Stay with it. Never run a second job from the display.
+
+USB prints need this tab visible, the lid open, power and a steady cable. Sleep or disconnection can leave heaters on and ruin the print. Check the machine directly if anything goes wrong. Emergency stop only sends a USB request.
+
+Try demo uses a simulated printer. The camera always uses a real camera if enabled.`,'Got it');
+let lock=null,requesting=null;
+let manualWake=read('wake')==='on';$('awake').checked=manualWake;
+function wanted(){return !!(s?.ready&&!s.closing&&(manualWake||s.usb))}
+function wakeUI(){
+ const active=lock&&!lock.released,need=wanted();
+ $('awake').disabled=!!s?.usb;
+ $('awake').checked=s?.usb?true:manualWake;
+ $('retry').hidden=!need||!!active||!!requesting;
+ $('sleepState').className=active?'ok':need&&!requesting?'bad':'';
+ put('sleepState',active?'✓ Keeping screen awake':!need?'Automatic during USB prints':requesting?'Requesting screen access…':'Stay awake unavailable · Keep this tab visible and prevent sleep manually.');
+}
+async function wake(){
+ if(!wanted()){
+  const old=lock;lock=null;if(old)old.release().catch(()=>{});wakeUI();return false
+ }
+ if(lock&&!lock.released){wakeUI();return true}
+ if(requesting)return requesting;
+ requesting=Promise.resolve().then(async()=>{
+  try{
+   const candidate=await navigator.wakeLock.request('screen');
+   if(!wanted()||candidate.released){await candidate.release();return false}
+   lock=candidate;
+   candidate.addEventListener('release',()=>{if(lock!==candidate)return;lock=null;wakeUI();if(wanted()&&!document.hidden)setTimeout(wake,1800)});
+   return true
+  }catch{return false}
+ }).finally(()=>{requesting=null;wakeUI()});
+ wakeUI();return requesting
+}
+$('awake').onchange=()=>{manualWake=$('awake').checked;save('wake',$('awake').checked?'on':'off');wake()};
+$('retry').onclick=wake;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+window.addEventListener('beforeunload',e=>{if(s?.usb||s?.heating){e.preventDefault();e.returnValue=true}});
+const current=a=>a===s&&!a.closing;
+function guard(a){if(!current(a)||a.emergency)throw Error('Connection ended')}
+function validHome(){return s?.pos&&Date.now()-s.homed<90000}
+function jog(axis){
+ if(!validHome())return null;
+ const letter=axis[0],step=Number($('step').value);
+ if(![.1,1,10].includes(step))return null;
+ const v=+(s.pos[letter]+(axis[1]==='+'?step:-step)).toFixed(2);
+ if(v<(letter==='Z'?1:0)||v>(letter==='Z'?245:220)||letter!=='Z'&&s.pos.Z<2)return null;
+ return v
+}
+function render(){
+ const online=s?.ready&&!s.closing,card=online?s.card:null,idle=card?.state==='idle',sd=card?.state==='printing',open=card?.state==='open',u=s?.usb;
+ const free=online&&!s.busy&&!u&&!busyFile,can=free&&idle,active=sd||open||!!u;
+ const usingSD=sd||open||mode==='sd'&&!u;
+ show('demo',!s);show('choose',!s);$('choose').disabled=!serial||choosing||busyFile;$('demo').disabled=choosing||busyFile;
+ show('disconnect',!!s);$('disconnect').disabled=!!(s?.closing||s?.busy||u);put('disconnect',s?.demo?'Exit demo':'Disconnect');
+ show('estop',!!s?.verified&&!s.closing);document.body.classList.toggle('active',!!s?.verified&&!s.closing);
+ auto.disabled=!serial||!!s?.demo;
+ for(const id of ['usb','sd']){$(id).setAttribute('aria-pressed',String((id==='sd')===!!usingSD));$(id).disabled=!!active||!!s?.busy||busyFile}
+ show('picker',usingSD&&!active);show('open',!usingSD&&!active);show('start',!active);show('pause',sd||u&&!u.paused);show('resume',u?.paused||open&&s?.held===card.name);show('cancel',sd||open&&s?.held===card.name||!!u);
+ $('open').disabled=busyFile||!!s?.busy;$('list').disabled=!can;$('files').disabled=!can||!s?.entries?.length;
+ $('start').disabled=!can||!(usingSD?s?.entries?.length&&$('files').value:file);
+ $('pause').disabled=u?!!(u.pause||u.cancel||u.ending):!free;
+ $('resume').disabled=u?!!(u.cancel||u.ending):!free;
+ $('cancel').disabled=u?!!(u.cancel||u.ending):!free;
+ const pct=u?100*u.sent/u.data.lines.length:sd?card.pct:null;
+ put('percent',pct==null?'':pct.toFixed(1)+'%');show('progress',pct!=null);$('progress').value=pct||0;
+ let title=usingSD?'Printer SD card':file?file.name:'Choose your print',msg=usingSD?'Insert the card in the Ender and choose Read card.':file?file.lines.length.toLocaleString()+' commands · USB print':'Open a sliced .gcode file to print over USB. No SD card needed.';
+ if(usingSD&&s?.entries)msg=s.entries.length?'Choose the correct short filename below.':'No supported files. Put a .gcode file in the card’s main folder.';
+ if(online&&card?.state==='unknown'){title='Check your printer';msg='Card status is unclear. Printer controls are locked.'}
+ if(sd||open){title=sd?'Printing from SD':s.held===card.name?'SD print paused':'File open on printer';msg=card.name+(open&&s.held!==card.name?' · Use the printer screen.':'')}
+ if(u){title=u.cancel?'Stopping after current command':u.ending?'Finishing moves':u.paused?'USB print paused':u.pause?'Pausing…':u.stage;msg=u.data.name+' · '+u.sent.toLocaleString()+' of '+u.data.lines.length.toLocaleString()+' commands'}
+ if(busyFile){title='Checking file…';msg='Checking commands and temperature limits.'}
+ put('headline',title);put('job',msg);
+ show('jobtip',true);put('jobtip',!active?(usingSD?'Use the printer’s card, not the Chromebook’s. Only files in the main folder are listed.':'Keep this tab visible, the lid open and the charger connected during a USB print.'):u?'Keep this tab visible and the lid open. Pause stays hot in place and cancels after 90 seconds.':'Watch the printer directly. Pausing can leave the nozzle hot and in place.');
+ for(const id of ['home','setHeat','setFan','pla','petg','cool'])$(id).disabled=!can;
+ for(const b of document.querySelectorAll('[data-axis]'))b.disabled=!can||jog(b.dataset.axis)==null;
+ for(const k of 'XYZ')put(k.toLowerCase(),k+' '+(validHome()?s.pos[k].toFixed(1):'—'));
+ put('moveInfo',validHome()?'Move in millimeters. Raise Z to at least 2 mm before moving X or Y.':'Clear the bed and home all axes to unlock movement.');
+ wakeUI()
+}
+$('step').onchange=render;
+for(const id of ['usb','sd'])$(id).onclick=()=>{mode=id;render()};
+$('files').onchange=render;
+function frame(n,cmd){
+ const body='N'+n+' '+cmd;let x=0;for(const c of body)x^=c.charCodeAt(0);
+ return body+'*'+x
+}
+const enc=new TextEncoder();
+function receive(a,line){
+ if(!current(a)||a.emergency||!line)return;
+ if(/^(!!|error:(?!.*(?:checksum|line number))|echo:unknown command)|thermal runaway|printer halted|heating failed|cold extrusion prevented|^start$/i.test(line)&&(a.verified||!/^start$/i.test(line))){
+  return fault(a,'Printer reported '+line.slice(0,100))
+ }
+ const q=a.pending;
+ if(!q){if(a.usb&&/^(?:ok\b|resend:|rs )/i.test(line))fault(a,'Unexpected USB reply');return}
+ if(/^Error:.*(?:checksum|line number)/i.test(line)){q.bad=true;return}
+ const rs=line.match(/^(?:Resend:|rs )\s*N?(\d+)/i);
+ if(rs){
+  if(+rs[1]!==q.n||q.resend||++q.tries>3)return q.finish(Error('Unsafe resend request'));
+  q.resend=true;return
+ }
+ if(/^ok\b/i.test(line)){
+  if(q.resend){q.bad=q.resend=false;q.send();return}
+  const m=line.match(/^ok\s+N(\d+)/i);
+  if(q.bad||m&&q.n!=null&&+m[1]!==q.n)return q.finish(Error('Unexpected acknowledgement'));
+  q.lines.push(line);return q.finish()
+ }
+ if(a.verified&&/\bT\d*:\s*\d/.test(line)&&/^M(109|190)\b/.test(q.cmd)&&Date.now()-(a.reportAt||0)>900){temperature(line);a.reportAt=Date.now()}
+ if(q.lines.length<(q.cmd==='M20'?2500:150))q.lines.push(line);
+ else if(q.cmd==='M20')q.finish(Error('Too many files on card'))
+}
+async function pump(a){
+ let buf='',dec=new TextDecoder();
+ try{while(current(a)){
+  const {value,done}=await a.reader.read();if(done)break;
+  buf+=dec.decode(value,{stream:true});const rows=buf.split('\n');buf=rows.pop();
+  if(buf.length>4096)throw Error('Bad framing');
+  for(const line of rows)receive(a,line.trim())
+ }}catch(e){note(e.message)}
+ finally{a.reader.releaseLock();if(current(a))fault(a,'USB disconnected',true)}
+}
+function send(a,cmd){
+ guard(a);
+ if(a.pending||(!a.verified&&cmd!=='M115')||/[\r\n]/.test(cmd))throw Error('Serial command blocked');
+ const n=a.number==null?null:++a.number,wire=n==null?cmd:frame(n,cmd);
+ if(wire.length>94)throw Error('Command too long');
+ if(!a.demo&&!['M105','M115','M27','M27 C','M20','M114'].includes(cmd)&&!a.risk){a.risk=true;save('check','1')}
+ if(!a.usb&&!['M105','M27','M27 C'].includes(cmd))note(cmd);
+ if(a.demo)return simulate(a,cmd);
+ const ms=/^M(109|190)\b/.test(cmd)?900000:/^(G28|M400|G[014]\b|M20\b)/.test(cmd)?150000:12000;
+ return new Promise((resolve,reject)=>{
+  const q={cmd,n,tries:0,lines:[],finish(e){
+   if(a.pending!==q)return;clearTimeout(q.timer);a.pending=null;e?reject(e):resolve(q.lines.join('\n'))
+  },send(){a.writer.write(enc.encode(wire+'\n')).catch(e=>q.finish(e))}};
+  a.pending=q;q.timer=setTimeout(()=>q.finish(Error('No response to '+cmd.split(' ')[0])),ms);q.send()
+ })
+}
+function resetView(){
+ points.length=0;graph();put('nozzle','— °C');put('bed','— °C');put('nTarget','Target —');put('bTarget','Target —');put('stamp','°C');
+ $('files').replaceChildren(new Option('Choose a file',''))
+}
+async function closePort(a,title,msg,block=true){
+ if(!current(a))return;
+ a.closing=true;clearTimeout(a.timer);a.pending?.finish(Error('Disconnected'));if(block&&!a.demo){paused=true;save('check','1')}
+ if($('dialog').open)$('dialog').close('no');
+ if(a.demo&&file?.sample)file=null;
+ a.usb=null;a.heating=false;resetView();wake();render();status(title,msg);note(title);
+ try{await a.opened}catch{}
+ try{await a.reader?.cancel()}catch{}try{await a.reading}catch{}
+ try{await a.writer?.abort()}catch{}try{a.writer?.releaseLock()}catch{}try{await a.port?.close()}catch{}
+ if(s===a){s=null;retryAt=Date.now()+4000;render()}
+}
+function fault(a,why,unplug=false){
+ if(!current(a))return;
+ const risk=a.usb||a.busy||a.heating||a.card?.state!=='idle';
+ if(unplug&&!risk){notify();return closePort(a,'USB disconnected','Reconnect the idle printer or choose its port.',false)}
+ const msg=why+'. Check motion and heaters at the printer now. USB cannot guarantee a stop. No print will restart automatically.';
+ notify(msg,'error');closePort(a,'Connection lost',risk?'Inspect the printer before reconnecting.':'Check the cable and choose the printer again.',risk||!unplug)
+}
+$('dialogStop').onclick=()=>{$('dialog').close('no');$('estop').click()};
+$('estop').onclick=()=>{
+ const a=s;if(!a?.verified||a.closing)return;
+ if(a.demo){notify('Demo stopped. No printer was connected.');closePort(a,'Offline','Choose a printer or try the demo.');return}
+ paused=true;save('check','1');a.emergency=true;$('estop').disabled=true;
+ notify('Emergency stop requested. Check the printer immediately and switch off power if unsafe. USB delivery is not guaranteed.','error');
+ const done=()=>{if(current(a))closePort(a,'Emergency stop requested','Inspect and reset the printer before reconnecting.')};
+ a.writer.write(enc.encode('M112\n')).then(done,done);setTimeout(done,500)
+};
+async function readCard(a){
+ const report=await send(a,'M27'),nameLine=await send(a,'M27 C');guard(a);
+ const match=report.match(/^(?:echo:\s*)?SD printing byte\s*(\d+)\/(\d+)\s*$/im);
+ const name=nameLine.match(/^Current file:\s*(.+)$/im)?.[1]?.trim()||'';
+ let state='unknown',pct=null;
+ if(match&&+match[2]>0&&+match[1]<=+match[2]&&name&&name!=='(no file)'){state='printing';pct=100*match[1]/match[2]}
+ else if(!match&&/^(?:echo:\s*)?Not SD printing\s*$/im.test(report)&&name)state=name==='(no file)'?'idle':'open';
+ if(state!=='idle'){a.pos=null;a.entries=null}
+ if(state!=='open'||a.held!==name)a.held=null;
+ a.card={state,name,pct};return a.card
+}
+async function poll(a){
+ if(!current(a)||a.busy||a.usb)return;
+ if(a.poll)return a.poll;
+ a.poll=(async()=>{
+  const report=await send(a,'M105');guard(a);temperature(report);
+  if(!/\bT\d*:\s*-?\d/.test(report)||!/\bB:\s*-?\d/.test(report))throw Error('Incomplete temperature report');
+  a.heating=/\b(?:T\d*|B):\s*[\d.-]+\s*\/\s*[1-9]/.test(report);
+  await readCard(a);guard(a);
+  const risk=a.heating||a.card.state!=='idle';
+  if(!a.demo&&(!a.ready||risk!==a.risk)){a.risk=risk;save('check',risk?'1':'0')}
+  a.ready=true;render()
+ })().catch(e=>fault(a,e.message)).finally(()=>a.poll=null);
+ return a.poll
+}
+function schedule(a){
+ clearTimeout(a.timer);if(!current(a))return;
+ a.timer=setTimeout(async()=>{await poll(a);schedule(a)},2000)
+}
+const usbKey=p=>{const i=p.getInfo();return i.usbVendorId!=null&&i.usbProductId!=null?i.usbVendorId+':'+i.usbProductId:''};
+async function connect(port,demo=false){
+ if(s)return;
+ const a=s={port,demo,verified:false,card:{state:'unknown'},entries:null};notify();resetView();$('estop').disabled=false;render();status('Connecting','Checking the printer model and print status…');
+ try{
+  if(!demo){
+   a.opened=port.open({baudRate:115200,flowControl:'none'});await a.opened;guard(a);
+   a.reader=port.readable.getReader();a.writer=port.writable.getWriter();a.reading=pump(a);await wait(1500);
+   const id=await send(a,'M115');guard(a);
+   if(!/FIRMWARE_NAME:[^\r\n]*(Marlin|Creality)/i.test(id)||!/\bMACHINE_TYPE:\s*Ender[-_ ]*3[-_ ]*V3[-_ ]*SE(?=\s|$)/i.test(id)){
+    blocked.add(port);return closePort(a,'Wrong printer','Choose an Ender-3 V3 SE running stock firmware.')
+   }
+   save('key',usbKey(port));note('Printer verified at 115200 baud')
+  }else a.mock={name:'',printing:false,n:0,b:0,pos:{X:110,Y:110,Z:10},pct:0};
+  a.verified=true;render();await poll(a);guard(a);
+  status(demo?'Demo':'Connected',demo?'Simulated printer only. No commands go to USB.':'USB connected. Stay nearby and keep the print area clear.',demo?'demo':'live');
+  wake();schedule(a)
+ }catch(e){if(current(a)){if(!a.verified)closePort(a,'Cannot connect','Close other printer apps and check the USB cable. '+e.message);else fault(a,e.message)}}
+}
+async function scan(){
+ if(!serial||!auto.checked||paused||scanning||choosing||s||Date.now()<retryAt||!read('key')||document.hidden)return;
+ scanning=true;
+ try{
+  const ports=(await serial.getPorts()).filter(p=>usbKey(p)===read('key')&&!blocked.has(p));
+  if(s||choosing||paused||!auto.checked||document.hidden)return;
+  if(ports.length===1)connect(ports[0]);else if(ports.length>1)status('Choose printer','Multiple adapters detected. Select your printer.')
+ }catch{if(!s)status('USB unavailable','Check Chrome serial permissions.')}finally{scanning=false}
+}
+$('choose').onclick=async()=>{
+ if(!serial||choosing||s)return;choosing=true;render();
+ try{const p=await serial.requestPort();if(!usbKey(p))return status('USB required','Choose the USB serial adapter for your Ender.');
+ paused=false;blocked.delete(p);connect(p)}catch(e){if(e.name!=='NotFoundError')status('Cannot connect',e.message)}finally{choosing=false;render()}
+};
+$('demo').onclick=()=>connect(null,true);
+$('disconnect').onclick=async()=>{
+ const a=s;if(!a||a.busy||a.usb)return;
+ if(!a.demo&&(a.heating||a.card.state!=='idle')&&!await ask('Disconnect USB?','Disconnecting does not stop the printer or turn off heaters. Check the printer directly.','Disconnect'))return;
+ if(!current(a)||a.busy||a.usb)return;
+ if(!a.demo){auto.checked=false;save('auto','off')}
+ notify();closePort(a,'Offline','Choose a printer to connect again.')
+};
+auto.onchange=()=>{save('auto',auto.checked?'on':'off');if(auto.checked){paused=false;retryAt=0;scan()}};
+if(serial){
+ if(paused)status('Check printer','Inspect the printer and heaters before connecting manually. No job will restart.');
+ serial.addEventListener('disconnect',e=>{if(s&&s.port&&(e.target===s.port||e.port===s.port))fault(s,'USB disconnected',true)});
+ serial.addEventListener('connect',()=>{retryAt=0;scan()});setInterval(scan,3000);scan()
+}else status('USB unavailable','Open the saved file directly in desktop Chrome. School settings may block USB.');
+window.addEventListener('pagehide',()=>{cameraOff();if(s)closePort(s,'Offline','Check printer status before reconnecting.')});
+class Check extends Error{}
+function check(condition,msg){if(!condition)throw new Check(msg)}
+async function action(fn,expected='idle',name=''){
+ const a=s;if(!a?.ready||a.busy||a.usb||a.closing||a.emergency||busyFile)return;
+ a.busy=true;render();notify();
+ try{
+  await a.poll;guard(a);
+  const card=await readCard(a);
+  check(card.state===expected&&(!name||card.name===name),'The printer status changed. Check the printer screen before trying again.');
+  await fn(a);guard(a)
+ }catch(e){
+  if(current(a)&&!a.emergency){if(e instanceof Check)notify(e.message);else fault(a,e.message)}
+ }finally{if(current(a)&&!a.emergency){a.busy=false;render();await poll(a);schedule(a)}}
+}
+function command(id,title,body,fn,yes){
+ $(id).onclick=async()=>{const a=s;if(await ask(title,body,yes)&&a&&current(a))action(fn)}
+}
+function integer(id,max){
+ const e=$(id);return e.value.trim()&&Number.isInteger(e.valueAsNumber)&&e.valueAsNumber>=0&&e.valueAsNumber<=max?e.valueAsNumber:null
+}
+async function heat(n,b){
+ const a=s;
+ if(n==null||b==null)return notify('Use whole degrees from 0 to 245 for the nozzle and 0 to 90 for the bed.');
+ if((n||b)&&!await ask('Heat the printer?','Nozzle '+n+' °C · Bed '+b+' °C\nCheck the material limits. Keep clear of hot surfaces and stay nearby.','Apply heat'))return;
+ if(a&&current(a))action(async a=>{
+  a.heating=!!(n||b);await send(a,'M140 S'+b);await send(a,'M104 S'+n);
+  notify(n||b?'Heating requested. Watch both temperatures.':'Heaters switched off. Surfaces stay hot as they cool.','good')
+ })
+}
+$('pla').onclick=()=>heat(205,60);$('petg').onclick=()=>heat(235,80);$('cool').onclick=()=>heat(0,0);
+$('setHeat').onclick=()=>heat(integer('hot',245),integer('plate',90));
+$('setFan').onclick=()=>{
+ const f=integer('fan',100);if(f==null)return notify('Enter a whole percentage between 0 and 100.');
+ action(async a=>{await send(a,f?'M106 S'+Math.round(255*f/100):'M107');notify('Part cooling set to '+f+'%.','good')})
+};
+async function position(a){
+ const m=(await send(a,'M114')).match(/\bX: *(-?[\d.]+) +Y: *(-?[\d.]+) +Z: *(-?[\d.]+)/i);
+ check(m&&m.slice(1).every(v=>Number.isFinite(+v)),'Position unavailable. Home again before moving.');
+ return {X:+m[1],Y:+m[2],Z:+m[3]}
+}
+command('home','Home all axes?','Remove prints and tools from the bed. The carriage and bed will move and the nozzle will probe the bed. Keep hands clear.',async a=>{
+ a.pos=null;notify('Homing all axes. Keep clear.');await send(a,'G28');await send(a,'M400');a.pos=await position(a);a.homed=Date.now();notify('Homed. Movement is available for 90 seconds.','good')
+},'Home axes');
+for(const b of document.querySelectorAll('[data-axis]'))b.onclick=()=>action(async a=>{
+ const k=b.dataset.axis,old=a.pos,newPos=await position(a);
+ if(!old||Object.keys(newPos).some(t=>Math.abs(old[t]-newPos[t])>.05))a.pos=null;
+ const v=jog(k);check(v!=null,'Home again or choose a smaller step inside the travel limits.');
+ a.pos=null;await send(a,'G90');await send(a,'G1 '+k[0]+v+' F'+(k[0]==='Z'?300:1500));await send(a,'M400');a.pos=await position(a)
+});
+async function listing(a){
+ const raw=await send(a,'M20'),m=raw.match(/^Begin file list\n([\s\S]*?)^End file list$/im);
+ if(!m)return [];
+ return m[1].split('\n').map(l=>l.match(/^\/?([A-Z0-9_~-]{1,8}\.GC(?:O|ODE)?) +([1-9]\d*)$/i)).filter(Boolean).map(v=>({name:v[1],size:+v[2]}))
+}
+$('list').onclick=()=>action(async a=>{
+ a.entries=await listing(a);$('files').replaceChildren(new Option('Choose a file',''),...a.entries.map(e=>new Option(e.name+' · '+(e.size/1048576).toFixed(2)+' MB',e.name)))
+});
+async function startSD(){
+ const a=s,entry=a?.entries?.find(e=>e.name===$('files').value);
+ if(!entry||!await ask('Print '+entry.name+'?','Check the SD filename and make sure this is trusted G-code sliced for your printer. Clear the bed and stay with the printer. The file sets its own temperatures.','Start SD print'))return;
+ if(!current(a))return;
+ action(async a=>{
+  check((await listing(a)).some(x=>x.name===entry.name&&x.size===entry.size),'Card changed. Read the card again.');
+  check((await readCard(a)).state==='idle','Printer is busy.');a.pos=null;
+  const r=await send(a,'M23 /'+entry.name);
+  const opened=r.match(/^File opened: *\/?(\S+) +Size: *(\d+)$/im),c=await readCard(a);
+  check(opened&&opened[1].toUpperCase()===entry.name.toUpperCase()&&+opened[2]===entry.size&&/^File selected$/im.test(r)&&c.state==='open'&&c.name.split(' ')[0].toUpperCase()===entry.name.toUpperCase(),'Could not verify the file. Check the printer screen. Start was not sent.');
+  await send(a,'M24');check((await readCard(a)).state==='printing','Start not confirmed. Check the printer.')
+ })
+}
+$('pause').onclick=()=>{
+ if(s?.usb){s.usb.pause=true;render();return}
+ const name=s.card.name;action(async a=>{
+  await send(a,'M25');const c=await readCard(a);check(c.state==='open'&&c.name===name,'Pause not confirmed. Check the printer.');a.held=name
+ },'printing',name)
+};
+$('resume').onclick=async()=>{
+ const a=s,u=a?.usb,name=a?.held;
+ if(!await ask('Resume print?','Check that the nozzle is hot, nothing has moved and the path is clear.','Resume'))return;
+ if(!current(a))return;
+ if(u){if(a.usb===u&&u.paused&&!u.cancel){u.pause=u.paused=false;render()}return}
+ if(!name||a.held!==name)return;
+ action(async a=>{check(a.held===name,'Check the printer screen.');await send(a,'M24');check((await readCard(a)).state==='printing','Resume not confirmed. Check the printer.')},'open',name)
+};
+$('cancel').onclick=async()=>{
+ const a=s,u=a?.usb,{state,name}=a.card;
+ if(!await ask('Stop this print?',u?'Orbit will stop feeding the file, wait for the current command and queued moves, then turn off both heaters. This can take time. For danger use Emergency stop.':'The printer can move during its stop routine. Stay clear and check the heaters afterward.','Stop print',true)||!current(a))return;
+ if(u){if(a.usb===u&&!u.ending){u.cancel=true;render()}return}
+ action(async a=>{
+  check(state==='printing'||state==='open'&&a.held===name,'Use the printer display to stop this job.');
+  await send(a,'M524');await wait(500);
+  check((await readCard(a)).state==='idle','Stop not confirmed. Check the printer now.');
+  await send(a,'M104 S0');await send(a,'M140 S0');notify('SD feed stopped. Verify the machine has stopped and is cooling.','good')
+ },state,name)
+};
+// Conservative subset for the stock V3 SE. Never transmit unparsed file text.
+const allow={
+ G0:'XYZEF',G1:'XYZEF',G4:'PS',G21:'',G28:'XYZ',G90:'',G91:'',G92:'E',
+ M18:'XYZE',M84:'XYZE',M82:'',M83:'',M104:'ST',M109:'SRT',M140:'S',M190:'SR',
+ M106:'PS',M107:'P',M201:'XYZE',M203:'XYZE',M204:'SPRT',M205:'XYZEJSTB',
+ M220:'S',M221:'ST',M400:'',M420:'SZ',T0:''
+};
+async function validate(text){
+ const lines=[];let homed=false,heated=false,moved=false,retired=false,extruded=false;
+ const xyz={X:null,Y:null,Z:null},limits={X:[-3,220],Y:[0,220],Z:[0,250]};let relative=false;
+ const rows=text.split(/\r\n?|\n/);
+ for(let i=0;i<rows.length;i++){
+  if(i&&i%12000===0)await wait(0);
+  const raw=rows[i].split(';',1)[0].trim();
+  if(!raw)continue;
+  const bad=msg=>{throw new Check('Line '+(i+1)+' · '+msg+' Use a compatible Marlin file sliced for the Ender-3 V3 SE.')};
+  if(!/^[\x20-\x7e\t]+$/.test(raw))bad('Unexpected characters.');
+  const parts=raw.toUpperCase().split(/\s+/),op=parts.shift().replace(/^G0([01])$/,'G$1');
+  if(['G21','M73','M117','M118','M75','M77','M31'].includes(op))continue;
+  if(!Object.hasOwn(allow,op))bad('Unsupported command '+op.slice(0,15)+'.');
+  const args={},normalized=[];
+  for(const part of parts){
+   const m=part.match(/^([A-Z])(-?(?:\d+(?:\.\d*)?|\.\d+))?$/);
+   if(!m||!allow[op].includes(m[1])||m[1] in args)bad('Unsupported '+op+' parameter.');
+   const k=m[1],flag=['G28','M18','M84'].includes(op);
+   if(!m[2]&&!flag||flag&&m[2]&&+m[2]!==0)bad('Invalid value.');
+   const v=Number(m[2]||0);
+   if(!Number.isFinite(v)||Math.abs(v)>10000000||String(v).includes('e')||v<0&&!['G0','G1','G92'].includes(op))bad('Value out of range.');
+   args[k]=v;normalized.push(k+(flag?'':v))
+  }
+  if(['M104','M109','M140','M190'].includes(op)){
+   const nozzle=op==='M104'||op==='M109',v=args.S??args.R;
+   if((args.S!=null&&args.R!=null)||!Number.isInteger(v)||v>(nozzle?245:90)||args.T)bad('Invalid heat request. Limits are 245 °C nozzle and 90 °C bed.');
+   if(nozzle){if(v<170)heated=false;else if(op==='M109')heated=true}
+  }
+  if(op==='G28'){
+   if(moved||parts.length&&parts.length!==3)bad('Use one full home before moving.');
+   homed=true;xyz.X=xyz.Y=xyz.Z=null
+  }
+  if(op==='G90'||op==='G91')relative=op==='G91';
+  if(op==='G0'||op==='G1'){
+   if(!homed||retired)bad('Home all axes before moving and keep motors enabled.');
+   moved=true;
+   for(const k of 'XYZ')if(k in args){
+    if(relative&&xyz[k]==null)bad('Set absolute position before relative moves.');
+    const val=relative?xyz[k]+args[k]:args[k];
+    if(val<limits[k][0]-.001||val>limits[k][1]+.001)bad(k+' travel outside print area.');
+    xyz[k]=val
+   }
+   if(args.F!=null&&(args.F<=0||args.F>30000))bad('Feed rate out of range.');
+   if(args.E){if(!heated)bad('Wait for nozzle heat with M109 before extrusion.');extruded=true}
+  }
+  if(['M18','M84'].includes(op)&&moved)retired=true;
+  if(op==='G4'&&((args.P||0)>30000||(args.S||0)>30||!parts.length))bad('Dwell too long.');
+  if((op==='M106'||op==='M107')&&(args.P||args.S>255))bad('Unsupported fan request.');
+  if(['M220','M221'].includes(op)&&(!(args.S>=10&&args.S<=150)||args.T))bad('Speed or flow outside limits.');
+  if(['M201','M203','M204','M205'].includes(op)){
+   for(const [k,v] of Object.entries(args)){
+    const max=op==='M201'?{X:5000,Y:5000,Z:500,E:10000}[k]:op==='M203'?{X:500,Y:500,Z:30,E:100}[k]:op==='M204'?10000:k==='B'?100000:50;
+    if(v>max)bad(op+' exceeds supported limits.')
+   }
+  }
+  if(op==='M420'&&(![0,1].includes(args.S)||args.Z>250))bad('Invalid leveling setting.');
+  const cmd=[op,...normalized].join(' ');
+  if(cmd.length>80)bad('Command too long.');
+  lines.push(cmd);if(lines.length>800000)bad('Print exceeds 800,000 commands.')
+ }
+ check(homed&&moved&&extruded,'Choose a complete print with homing, nozzle heat and extrusion.');
+ return lines
+}
+$('open').onclick=()=>{
+ if(s?.demo){
+  file={name:'Practice cube.gcode',sample:true,lines:['G28','M109 S205','M140 S60',...Array(180).fill('G1 X80 Y80 E1'),'M104 S0','M140 S0']};render();return
+ }
+ $('file').value='';$('file').click()
+};
+$('file').onchange=async()=>{
+ const f=$('file').files[0];if(!f||s?.usb||busyFile)return;
+ file=null;busyFile=true;notify();render();
+ try{
+  check(/\.(gcode|gco)$/i.test(f.name)&&f.size<=24*1024*1024,'Open a text .gcode file up to 24 MB.');
+  file={name:f.name,lines:await validate(await f.text())}
+ }catch(e){notify(e.message,'error')}finally{busyFile=false;render()}
+};
+async function usbPoll(a){
+ const t=await send(a,'M105');guard(a);temperature(t);
+ if((await readCard(a)).state!=='idle')throw Error('SD state changed during USB printing');
+ a.usb.next=Date.now()+4500
+}
+async function streamPrint(a,data){
+ const u=a.usb={data,sent:0,stage:'Preparing USB',next:Date.now()+4000};render();
+ try{
+  const granted=await wake();guard(a);
+  if(!granted&&!await ask('Chrome could not keep the screen awake','Only continue if you have disabled sleep manually and can keep this tab visible. Losing USB can leave the printer hot.','I have disabled sleep'))return;
+  guard(a);if(u.cancel)return;
+  check(!document.hidden,'Keep this tab visible before starting a USB print.');
+  check((await readCard(a)).state==='idle','Printer status changed. USB print blocked.');
+  if(u.cancel)return;
+  a.pos=null;await send(a,'M110 N0');a.number=0;
+  for(const init of ['G90','M82','G92 E0','M220 S100','M221 S100']){if(u.cancel)break;await send(a,init)}
+  let last=0;
+  for(const cmd of data.lines){
+   if(u.cancel)break;
+   if(u.pause){
+    await send(a,'M400');u.paused=true;render();
+    const until=Date.now()+90000;
+    while(u.paused&&!u.cancel){
+     if(Date.now()>=until){u.cancel=true;if($('dialog').open)$('dialog').close('no');break}
+     if(Date.now()>=u.next)await usbPoll(a);
+     await wait(180);guard(a)
+    }
+    if(u.cancel)break;
+    await usbPoll(a)
+   }
+   if(Date.now()>=u.next)await usbPoll(a);
+   if(u.cancel)break;
+   const stage=/^M(109|190)\b/.test(cmd)?'Waiting for heat':cmd==='G28'?'Homing':'Printing over USB';
+   if(stage!==u.stage||Date.now()-last>320){u.stage=stage;render();last=Date.now()}
+   await send(a,cmd);u.sent++
+  }
+  u.ending=true;if($('dialog').open)$('dialog').close('no');render();await send(a,'M400');
+  if((await readCard(a)).state!=='idle')throw Error('Unexpected SD activity');
+  for(const cmd of ['M104 S0','M140 S0','M107','G90','M82','M400'])await send(a,cmd);
+  a.number=null;a.heating=false;notify(u.cancel?'USB print stopped. Check the machine and let it cool.':'USB print finished. All moves acknowledged and heaters switched off.','good')
+ }finally{if(current(a)){a.usb=null;wake();render()}}
+}
+$('start').onclick=async()=>{
+ if(mode==='sd')return startSD();
+ const a=s,data=file;if(!data||!a?.ready||data.sample&&!a.demo)return;
+ if(!await ask('Print over USB?',data.name+'\n\nUse trusted G-code for this printer and material. Clear the bed. Stay nearby with the charger connected, the lid open and this tab visible. Keep the cable in place. A lost connection can leave heaters on.','Start USB print'))return;
+ if(current(a)&&file===data&&mode==='usb')action(a=>streamPrint(a,data))
+};
+async function simulate(a,cmd){
+ await wait(a.usb?90:40);guard(a);
+ const d=a.mock;let m;
+ if(cmd==='M105')return 'ok T:'+(d.n||24)+' /'+d.n+' B:'+(d.b||23)+' /'+d.b;
+ if(cmd==='M27')return d.printing?'SD printing byte '+(d.pct=Math.min(999,d.pct+20))+'/1000\nok':'Not SD printing\nok';
+ if(cmd==='M27 C')return 'Current file: '+(d.name||'(no file)')+'\nok';
+ if(cmd==='M20')return 'Begin file list\nCUBE.GCO 1000\nEnd file list\nok';
+ if(cmd==='M23 /CUBE.GCO'){d.name='CUBE.GCO';d.pct=0;return 'File opened: CUBE.GCO Size: 1000\nFile selected\nok'}
+ if(cmd==='M24')d.printing=true;
+ if(cmd==='M25')d.printing=false;
+ if(cmd==='M524'){d.printing=false;d.name=''}
+ if(m=cmd.match(/^M(104|109|140|190) S(\d+)/))d[+m[1]<140?'n':'b']=+m[2];
+ if(cmd==='G28')d.pos={X:110,Y:110,Z:10};
+ if(m=cmd.match(/^G1 ([XYZ])([\d.]+)/))d.pos[m[1]]=+m[2];
+ if(cmd==='M114')return 'X:'+d.pos.X+' Y:'+d.pos.Y+' Z:'+d.pos.Z+'\nok';
+ return 'ok'
+}
+resetView();render();setInterval(()=>{if(s?.pos&&!validHome()){s.pos=null;render()}},1000);
+</script></body></html>

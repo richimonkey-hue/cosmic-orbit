@@ -1,11 +1,11 @@
 # Cosmic Orbit
-Free USB companion for the Creality Ender-3 V3 SE · Beta 3 by CosmicMonkeyDesigns
+Free USB companion for the Creality Ender-3 V3 SE by CosmicMonkeyDesigns
 
 ## [⬇ Download Windows installer](https://github.com/richimonkey-hue/cosmic-orbit/releases/download/v1.0.3-beta.3/CosmicOrbit-Setup-Beta3.exe)
-Open **CosmicOrbit-Setup-Beta3.exe** on a Windows x64 PC. Includes automatic USB connection, model preparation, printing, camera preview and timelapses.
+Open **CosmicOrbit-Setup-Beta3.exe** on a Windows x64 PC (Beta 3). Includes automatic USB connection, model preparation, printing, camera preview and timelapses.
 
-### [⬇ Download Chromebook monitor](https://github.com/richimonkey-hue/cosmic-orbit/releases/download/v1.0.3-beta.3/CosmicOrbit-Chromebook.html)
-Open the saved file in Chrome and select **Choose printer**. View temperatures, SD print progress and your camera. Monitoring only.
+## [⬇ Download Chromebook Controller](https://github.com/richimonkey-hue/cosmic-orbit/releases/download/chromebook-beta.1/CosmicOrbit-Chromebook-Controller.html)
+Open the saved HTML file in Chrome and choose **Try demo**. Chromebook Beta 1 can print sliced G-code over USB without an SD card. It also supports SD prints, Keep Awake, temperature controls, movement and camera snapshots. [Chromebook guide](Chromebook/README.md) · [Send feedback](https://github.com/richimonkey-hue/cosmic-orbit/issues/new?template=chromebook.md)
 
 **No ZIP or source code needed.** Start with an idle printer and a USB data cable. Opening a serial port can reset some boards. Run only one printer app at a time and supervise prints.
 
@@ -24,19 +24,19 @@ If startup fails, try **Safe Start.cmd** in `%LOCALAPPDATA%\CosmicMonkeyDesigns\
 <details>
 <summary><strong>Chromebook setup and permissions</strong></summary>
 
-1. Save **CosmicOrbit-Chromebook.html** and open the saved file in a Chrome tab. No server, Linux container or account is needed.
-2. Click **Choose printer** and approve your printer's USB serial port. Orbit reconnects automatically while Chrome retains access. If Chrome forgets the device, choose it again. Managed Chromebooks may restrict USB access.
-3. Keep the tab open. **Start camera** requests separate permission for the optional preview.
+1. Open **CosmicOrbit-Chromebook-Controller.html** in a Chrome tab. No server, Linux container or account is needed. Start in **Try demo** to explore without hardware.
+2. For a live connection, exit the demo and click **Connect printer**. Approve the idle printer's serial adapter. Managed Chromebooks may restrict USB access.
+3. Choose **From Chromebook → Open G-code** or **Printer SD card → Read card**. Use trusted files sliced separately for the stock Ender-3 V3 SE. Keep the USB cable and charger connected, the lid open and the tab visible. Check that Chrome granted Keep Awake. Stay with the printer.
 
-The Chrome edition is for monitoring only. Slicing, USB printing, printer controls, timelapses and optional Jet detection are Windows features. Jet can miss failures.
+Prefer read-only monitoring? [Download the original Chromebook monitor](https://github.com/richimonkey-hue/cosmic-orbit/releases/download/v1.0.3-beta.3/CosmicOrbit-Chromebook.html).
 
 </details>
 
-## Beta 3 resources
+## Releases and testing
 
-This build has passed simulated checks. Testing on physical printers, Windows PCs and Chromebooks is still pending.
+Both editions have passed simulated checks. Physical printer and Chromebook testing is still pending. The Windows installer is unsigned.
 
-[Release notes](RELEASE.md) · [SHA-256 checksums](SHA256SUMS.txt) · [Report a problem](https://github.com/richimonkey-hue/cosmic-orbit/issues/new/choose) · [Previous Windows release](https://github.com/richimonkey-hue/cosmic-orbit/releases/tag/v1.0.2-beta.2.1)
+[Chromebook Beta 1](https://github.com/richimonkey-hue/cosmic-orbit/releases/tag/chromebook-beta.1) · [Windows Beta 3](https://github.com/richimonkey-hue/cosmic-orbit/releases/tag/v1.0.3-beta.3) · [Report a problem](https://github.com/richimonkey-hue/cosmic-orbit/issues/new/choose) · [Earlier Windows installer](https://github.com/richimonkey-hue/cosmic-orbit/releases/tag/v1.0.2-beta.2.1)
 
 ## Support the project
 
